@@ -40,3 +40,8 @@ curl -sL -o step.wav "<url from result>"
 When none fits, `earshot make "<sound>"` synthesizes one in code instead.
 
 If a request returns `CONNECT tunnel failed, response 403`, `api.openverse.org` is not in the environment's allowed hosts.
+
+HTTP 429 "Request was throttled" means the anonymous quota for this machine's IP is used up (cloud IPs are shared).
+Fix: register once (`POST /v1/auth_tokens/register/` with name, description, email; confirm the email), then get a
+12-hour token with `POST /v1/auth_tokens/token/` (`grant_type=client_credentials`, client_id, client_secret) and send
+`Authorization: Bearer <token>`. Never write the client secret into a file in the repo.
