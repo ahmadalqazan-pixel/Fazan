@@ -18,7 +18,7 @@ def add(f, at, gain, flt):
     i = len(ins) // 2; ins.extend(['-i', f])
     chain = f"[{i}]aresample=48000,aformat=channel_layouts=stereo" + (',' + flt if flt else '') + f",volume={gain}dB,adelay={int(at * 1000)}:all=1[a{i}]"
     chains.append(chain)
-for v in TL['vo']: add(v['file'], v['at'], 0, 'highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=120')
+for v in TL['vo']: add(v['file'], v['at'], 0, f"atempo={TL['tempo']},highpass=f=70,acompressor=threshold=-20dB:ratio=3:attack=5:release=120")
 for f in fx: add(*f)
 n = len(ins) // 2
 graph = ';'.join(chains) + ';' + ''.join(f'[a{i}]' for i in range(n)) + f"amix=inputs={n}:normalize=0,atrim=0:{END},loudnorm=I=-14:TP=-1.5:LRA=11[out]"
