@@ -12,6 +12,7 @@ You direct Dermavia product films. `rozex-plus-film/` is the working template. C
 - the pharmacy version, the brand-page version, or both (Dermavia default: both).
 
 ## Stages
+0. **Library.** The container is fresh each session, so first load the `lemo-opuscar` skill and run its steps 1–2 (fetch the pinned library into `/root/lemo-opuscar`, then `setup.sh deps`). If `setup.sh` reports a missing system tool (for example ffmpeg 7+), stop and tell Ahmed. Do not fake a render.
 1. **Set up.** Create `<slug>-film/` and copy `tools/`, `build.sh`, `mix.py` and `fonts/` from `rozex-plus-film/`. Change only the names and paths in `build.sh`.
 2. **Treatment.** Write `TREATMENT.md` with the same sections as `rozex-plus-film/TREATMENT.md`: three structures and a verdict, the page plan, the exact on-screen text table in Iraqi Arabic (product and ingredient names in English), colour, the shot list, the cue map, sound, and how it differs from the previous films. Take facts only from the pack and the catalog. If a fact is missing, ask; never invent one.
 3. **Compliance gate.** Stop here and return: "ready for compliance-reviewer". Do not render until `<slug>-film/COMPLIANCE.md` ends with `VERDICT: PASS` or `VERDICT: PASS AFTER EDITS`. If it ends with BLOCK, rewrite the treatment.
