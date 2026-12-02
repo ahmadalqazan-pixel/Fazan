@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Dermavia Creams Quiz</title>
+<style>
+@font-face{font-family:Plex;src:url(fonts/IBMPlexSansArabic-Regular.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/IBMPlexSansArabic-Medium.ttf);font-weight:500}
+@font-face{font-family:Plex;src:url(fonts/IBMPlexSansArabic-SemiBold.ttf);font-weight:600}
+/* Direction: calm, exact, a little warm. World: pharmacy shelf in clinic light.
+   Colour lives only in the real packs; the frame is warm neutrals + Dermavia navy. Signature: the shelf line. */
+:root{
+  --page:#f7f4ee; --text:#1f1b16; --text-2:#5e554a; --muted:#7b7266;
+  --accent:#1c2541; --hair:rgba(31,27,22,.1); --font:Plex,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:clip;background:var(--page);font-family:var(--font);color:var(--text);letter-spacing:0}
+.scene{position:absolute;inset:0;opacity:0}
+/* Reels safe area: x 60..930, y 220..1580. Text aligns to the start (right) edge at x=930. */
+.col{position:absolute;inset-inline-start:150px;width:870px;text-align:start}
+.h1{font-size:96px;font-weight:600;line-height:1.35}
+.h2{font-size:72px;font-weight:600;line-height:1.35}
+.sub{font-size:44px;font-weight:400;line-height:1.6;color:var(--text-2)}
+.lbl{font-size:48px;font-weight:500;line-height:1.4;color:var(--text-2)}
+.n{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.shelf{position:absolute;inset-inline-start:150px;width:870px;height:2px;background:var(--hair)}
+.shadow{position:absolute;height:40px;border-radius:50%;background:radial-gradient(closest-side,rgba(31,27,22,.22),rgba(31,27,22,0))}
+.pack{position:absolute;filter:drop-shadow(0 8px 24px rgba(31,27,22,.08))}
+.rows{border-top:2px solid var(--hair)}
+.row{display:flex;align-items:center;gap:40px;height:168px;border-bottom:2px solid var(--hair);font-size:56px;font-weight:500}
+.row .n{width:48px;font-size:64px;font-weight:500}
+.act{display:flex;align-items:center;justify-content:space-between;height:104px;border-bottom:2px solid var(--hair)}
+.act bdi{font-size:44px;font-weight:500}
+.act span{font-size:40px;color:var(--text-2)}
+.name{font-size:60px;font-weight:600;line-height:1.3}
+bdi{unicode-bidi:isolate}
+</style></head>
+<body>
+<div id="stage"></div>
+<script>
+// Facts from DermaVia & ViaPecia UPDATE.pdf only. See BRIEF.md.
+const P = [
+  {img:'rozex',     w:369, h:587, opt:'حبوب ودهون زايدة',   name:'Rozex Plus Cream',      a:[['Azelaic Acid 20%','يهدّي الالتهاب'],['Sulphur','ينظّم الدهون']]},
+  {img:'darkspots', w:424, h:678, opt:'بقع وتصبّغات',       name:'Dark Spots Cream',      a:[['Alpha-Arbutin','يوحّد لون البشرة'],['Vitamin C','ينطي نضارة']]},
+  {img:'ultra',     w:407, h:668, opt:'حساسة وتحمرّ بسرعة', name:'Ultra Sensitive Cream', a:[['Shea Butter','يغذّي البشرة المتهيّجة'],['Panthenol','يقوّي حاجز البشرة']]},
+  {img:'emollient', w:360, h:590, opt:'باهتة وعطشانة',      name:'Emollient Cream',       a:[['Evening Primrose Oil','ترطيب عميق'],['Squalane','يرجّع حيوية البشرة']]},
+  {img:'atovia',    w:182, h:566, opt:'كلش جافة ومتضررة',   name:'Atovia Cream',          a:[['Vitamins A, E & F','ترمّم حاجز البشرة'],['Natural Oils','تحسّن مرونة البشرة']]},
+];
+const V = new URLSearchParams(location.search).get('v') === 'pharmacy' ? 'pharmacy' : 'brand';
+const S = [], stage = document.getElementById('stage');
+const clamp = x => Math.max(0, Math.min(1, x));
+const p = (u, a, b) => clamp((u - a) / (b - a));
+// the one easing curve: cubic-bezier(0.22, 1, 0.36, 1)
+const ease = x => { if (x <= 0 || x >= 1) return x; let s = x;
+  for (let i = 0; i < 8; i++) { const bx = 3 * .22 * s * (1 - s) ** 2 + 3 * .36 * s * s * (1 - s) + s ** 3 - x;
+    const d = 3 * .22 * (1 - s) ** 2 + 6 * (.36 - .22) * s * (1 - s) + 3 * (1 - .36) * s * s; s = clamp(s - bx / d); }
+  return 3 * s * (1 - s) ** 2 + 3 * s * s * (1 - s) + s ** 3; };
+const rise = (el, u, a, dy = 24, len = .45) => { const k = ease(p(u, a, a + len)); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * dy}px)`; };
+const $ = (el, q) => [...el.querySelectorAll(q)];
+function scene(start, dur, html, fx) {
+  const el = document.createElement('div'); el.className = 'scene'; el.innerHTML = html;
+  stage.appendChild(el); S.push({start, dur, el, fx});
+}
+// packs standing on the shelf: bottoms at y=shelfY, centred on x=cx
+const stand = (x, cx, shelfY, h) => { const w = x.w / x.h * h;
+  return `<div class="shadow" style="left:${cx - w * .45}px;width:${w * .9}px;top:${shelfY - 22}px"></div>
+          <img class="pack" src="ref/${x.img}.png" style="left:${cx - w / 2}px;top:${shelfY - h}px;height:${h}px">`; };
+const shelfRow = (shelfY, h) => { const ws = P.map(x => x.w / x.h * (x.img === 'atovia' ? h * 1.15 : h)), gap = 12;
+  let cx = 495 + (ws.reduce((a, b) => a + b) + gap * 4) / 2; // lay out from the start (right) edge
+  return P.map((x, i) => { const s = stand(x, cx - ws[i] / 2, shelfY, x.img === 'atovia' ? h * 1.15 : h); cx -= ws[i] + gap; return `<div class="item">${s}</div>`; }).join('')
+    + `<div class="shelf" style="top:${shelfY}px"></div>`; };
+
+// 1. Hook 0–2.5: the whole range on one shelf
+scene(0, 2.5, `
+  <div class="col h1" style="top:280px">شنو نوع بشرتك؟</div>
+  <div class="col sub" style="top:432px">خمس كريمات، كل واحد لمشكلة</div>
+  ${shelfRow(1000, 280)}`,
+  (el, u) => { const c = $(el, '.col'); rise(c[0], u, 0); rise(c[1], u, .3); $(el, '.item').forEach((d, i) => rise(d, u, .5 + i * .06, 32, .5)); });
+
+// 2. Quiz 2.5–6.5: a consultation list
+scene(2.5, 4, `
+  <div class="col h2" style="top:260px">اختار رقمك</div>
+  <div class="col rows" style="top:420px">${P.map((x, i) => `<div class="row"><span class="n">${i + 1}</span>${x.opt}</div>`).join('')}</div>
+  <div class="col sub" style="top:1300px;color:var(--muted)">وقّف الفديو واختار</div>`,
+  (el, u) => { const c = $(el, '.col'); rise(c[0], u, 0); c[1].style.opacity = 1;
+    $(el, '.row').forEach((d, i) => rise(d, u, .2 + i * .06)); rise(c[2], u, 1.4); });
+
+// 3–7. Reveals 6.5–26.5, 4 s each
+P.forEach((x, i) => scene(6.5 + i * 4, 4, `
+  <div class="col lbl" style="top:260px"><span class="n">${i + 1}</span>&nbsp;&nbsp;${x.opt}</div>
+  <div class="item">${stand(x, 495, 1120, x.img === 'atovia' ? 720 : 640)}</div>
+  <div class="shelf" style="top:1120px"></div>
+  <div class="col name" style="top:1160px"><bdi>${x.name}</bdi></div>
+  <div class="col rows" style="top:1290px">${x.a.map(([n, b]) => `<div class="act"><bdi>${n}</bdi><span>${b}</span></div>`).join('')}</div>`,
+  (el, u) => { const c = $(el, '.col'); rise(c[0], u, 0); rise(el.querySelector('.item'), u, .2, 40, .55);
+    rise(c[1], u, .7); c[2].style.opacity = 1; $(el, '.act').forEach((d, j) => rise(d, u, 1 + j * .3)); }));
+
+// 8. Lineup + tease 26.5–29
+scene(26.5, 2.5, `
+  <div class="col h2" style="top:280px">اكتبلنا رقمك بالتعليقات</div>
+  ${shelfRow(1000, 280)}
+  <div class="col sub" style="top:1052px">الحلقة الجاية: السيرومات، تابعونا</div>`,
+  (el, u) => { const c = $(el, '.col'); rise(c[0], u, 0); $(el, '.item').forEach(d => { d.style.opacity = 1; }); rise(c[1], u, .6); });
+
+// 9. CTA 29–33
+scene(29, 4, `
+  <div class="col h1" style="top:520px;color:var(--accent)">اسأل الصيدلاني عن كريمات ديرمافيا</div>
+  <div class="col lbl" style="top:812px;color:var(--text)">${V === 'brand' ? 'متوفر بالصيدليات بكل المحافظات' : 'متوفر بالصيدليات'}</div>
+  <div class="col rows" style="top:944px;padding-top:40px">
+    <div class="sub">ما لكيته؟ دزلنا واتساب وندلّك على أقرب صيدلية</div>
+    <div class="h2" style="font-weight:500;font-variant-numeric:tabular-nums"><bdi dir="ltr">0774 105 0454</bdi></div></div>`,
+  (el, u) => $(el, '.col').forEach((d, i) => rise(d, u, i * .3)));
+
+// 10. Pharmacy version: empty 3 s end card for the pharmacy's name and area
+if (V === 'pharmacy') scene(33, 3, ``, () => {});
+
+window.DUR = V === 'pharmacy' ? 36 : 33;
+window.seek = t => { for (const s of S) { const u = t - s.start, on = u >= 0 && u < s.dur;
+  s.el.style.display = on ? 'block' : 'none'; if (!on) continue;
+  const fadeOut = s === S[S.length - 1] ? 0 : p(u, s.dur - .2, s.dur);
+  s.el.style.opacity = Math.min(s.start === 0 ? 1 : p(u, 0, .2), 1 - fadeOut); s.fx(s.el, u); } };
+window.seek(0);
+</script>
+</body></html>
