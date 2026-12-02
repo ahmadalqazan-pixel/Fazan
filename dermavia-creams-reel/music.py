@@ -35,6 +35,12 @@ for bar in range(int(dur / 2) + 1):
 for r in [2.5] + [6.5 + 4 * i for i in range(5)] + [26.5, 29]:                      # reveal pops
     add(pluck(84, 0.4, 0.22), r + 0.25)
 
+# lift: music sits at 0.7 and swells on each product reveal, then rises and holds for the CTA (from 29 s)
+lift = np.full(n, 0.7)
+for r in [6.5 + 4 * i for i in range(5)]:
+    lift += 0.3 * np.clip((t - r) / 0.15, 0, 1) * np.clip(1 - (t - r - 0.15) / 1.2, 0, 1)
+lift = np.maximum(lift, 0.7 + 0.3 * np.clip((t - 29) / 0.4, 0, 1))
+mix *= lift
 mix *= np.minimum(1, t / 0.5) * np.minimum(1, (dur - t) / 1.5)                     # fade in / out
 mix = mix / np.max(np.abs(mix)) * 0.7
 pcm = (np.repeat(mix[:, None], 2, 1) * 32767).astype('<i2')
