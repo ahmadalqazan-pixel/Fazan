@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>In this skin</title>
+<style>
+@font-face { font-family: "Lilita One"; src: url(fonts/LilitaOne-Regular.ttf); }
+html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+#c { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+#cap { position: absolute; left: 50%; top: 57%; transform: translate(-50%,-50%); opacity: 0;
+  font: 128px/1 "Lilita One"; color: #f6ef3c; -webkit-text-stroke: 16px #111; paint-order: stroke fill;
+  text-shadow: 0 8px 0 rgba(0,0,0,.45); white-space: nowrap; }
+#card { position: absolute; inset: 0; opacity: 0; color: #fff; text-align: center; font-family: "Lilita One";
+  background: radial-gradient(120% 70% at 50% 35%, rgba(18,28,58,.82), rgba(5,8,20,.96)); }
+#card .wrap { position: absolute; left: 40px; right: 150px; top: 190px; }
+#card img { width: 470px; border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.55); }
+#card h1 { margin: 48px 0 10px; font-size: 128px; font-weight: 400; letter-spacing: 1px; }
+#card h1 span { color: #7dc242; }
+#card p { margin: 10px 0; font-size: 54px; color: #e6ecff; }
+#card .cta { margin-top: 40px; font-size: 50px; color: #f6ef3c; }
+#card .small { font-size: 40px; color: #aab4d6; }
+</style></head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div id="cap"></div>
+<div id="card"><div class="wrap">
+  <img src="pack.png" alt="">
+  <h1>Rozex <span>Plus</span></h1>
+  <p>Once a day</p>
+  <p>SPF 50+ by day</p>
+  <p class="cta">Ask your pharmacist about Rozex Plus</p>
+  <p class="small">Available in pharmacies</p>
+</div></div>
+<script type="module" src="scene.js"></script>
+</body></html>

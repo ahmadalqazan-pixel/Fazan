@@ -17,7 +17,7 @@ Voice: calm, low, mysterious male storyteller, ~140 wpm, a beat of silence befor
 | 4 | 13–17 | Night. Our hero asleep in a blue bedroom, clock ticking. | Since then, everyone here keeps their hands off their face. |
 | 5 | 17–21 | Hero's eyes snap open. | But one night… I heard it. *Squeeze.* *Squeeze.* |
 | 6 | 21–25 | Hero grabs a flashlight from the bedside table. | I grabbed my flashlight and followed the sound. |
-| 7 | 25–30 | Dark hallway, flashlight beam, warm light under the bathroom door. | It wasn't outside. It was coming from inside my own house. |
+| 7 | 25–30 | Dark hallway, flashlight beam, warm light under the bathroom door. | It wasn't outside. The sound was in my own home. |
 | 8 | 30–34 | Close on the door handle; hero's face, worried. | *Squeeze.* *Squeeze.* Louder. |
 | 9 | 34–38 | Door opens: big sister at the mirror, fingers raised to her chin. She freezes. | It was my sister. |
 | 10 | 38–42 | Hero hands her the Rozex Plus pump bottle (as on the pack); she lowers her hands, smiles. Her skin looks the same as in shot 9 (no "after" change). | So I gave her this. Hands off. Helps tighten the look of pores. |
