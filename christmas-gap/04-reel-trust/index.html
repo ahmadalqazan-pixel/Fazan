@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أكو هواية شركات بالرف… ليش تثق بهاي؟</title>
+<style>
+@font-face{font-family:Kufi;src:url(../fonts/NotoKufiArabic.ttf);font-weight:100 900}
+@font-face{font-family:Jost;src:url(../fonts/Jost.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:#F7F3EC;font-family:Kufi,sans-serif;color:#1B2F54}
+.abs{position:absolute;left:0;top:0}
+.h{font:900 100px/1.3 Kufi;text-align:right;white-space:nowrap}
+.h2{font:800 74px/1.45 Kufi;text-align:right;white-space:nowrap}
+.s{font:600 54px/1.5 Kufi;text-align:right;white-space:nowrap}
+.num{font:300 300px/0.8 Jost;color:#1B2F54;letter-spacing:-8px;direction:ltr}
+.tag{font:500 34px/1 Jost;letter-spacing:6px;direction:ltr;color:#1B2F54}
+.red{color:#B3202A}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.box{width:190px;height:260px;background:#d9d3c8;border-radius:10px;box-shadow:inset 0 -18px 0 #cfc8bb}
+.badge{width:290px;height:290px;display:block;filter:drop-shadow(0 10px 10px #0003)}
+.pack{height:440px;width:auto;display:block;filter:drop-shadow(0 16px 12px #0003)}
+.bub{font:700 52px/1.45 Kufi;padding:22px 34px;border-radius:34px;white-space:nowrap}
+.bub.me{background:#fff;border:3px solid #1B2F54;border-bottom-right-radius:6px}
+.bub.ph{background:#66AB57;color:#fff;border-bottom-left-radius:6px}
+.disc{width:180px;height:180px;border-radius:50%;background:#B3202A;color:#fff;display:flex;align-items:center;justify-content:center;
+  font:800 56px/1 Jost;direction:ltr}
+.rule{height:3px;background:#1B2F54}
+</style>
+</head>
+<body>
+<div id="stage"><svg id="grid" class="abs" width="1080" height="1920"></svg><div id="layer"></div></div>
+<script>
+// Swiss editorial: 12-column grid, flush-right Arabic, one red accent. render(t) is pure in t.
+const FPS = 30, DUR = 22, BEAT = 0.5;
+const T_CTX = 3, T_P1 = 5, T_P2 = 12, T_TEASE = 16, T_CTA = 18;
+const STAMPS = [6.0, 7.0, 8.0, 9.0];
+const M = 80, RIGHT = 1000;
+const EVENTS = [];
+for (let b = 0; b < DUR / BEAT; b++) EVENTS.push({ t: b * BEAT, k: b % 2 ? 'hat' : 'kick' });
+EVENTS.push({ t: 1.5, k: 'pop' }, { t: T_CTX, k: 'cut' }, { t: T_P1, k: 'cut' }, ...STAMPS.map(t => ({ t, k: 'stamp' })),
+  { t: T_P2, k: 'cut' }, { t: T_P2 + .8, k: 'pop' }, { t: T_P2 + 1.8, k: 'pop' }, { t: T_TEASE, k: 'swish' },
+  { t: T_CTA, k: 'cut' }, { t: T_CTA + 1.2, k: 'bell' }, { t: 21.0, k: 'end' });
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lin = (t, t0, d) => clamp((t - t0) / d);
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const L = document.getElementById('layer');
+const mk = (html, z = 1) => { const d = document.createElement('div'); d.className = 'abs'; d.style.zIndex = z; d.innerHTML = html; L.appendChild(d); return d; };
+function put(el, { x, y, s = 1, r = 0, o = 1, ax = .5, ay = .5 }) {
+  if (o <= .001 || s <= .001) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const w = el.offsetWidth, h = el.offsetHeight; if (w > 940) s *= 940 / w;
+  el.style.transform = `translate(${x - w * ax}px,${y - h * ay}px) rotate(${r}deg) scale(${s})`; el.style.transformOrigin = `${ax * 100}% ${ay * 100}%`;
+  el.style.opacity = o;
+}
+// slide-in from the right edge of its column (Swiss wipe), returns {dx,o}
+const wipe = (t, t0) => { const k = easeOut(lin(t, t0, .35)); return { dx: (1 - k) * 60, o: k }; };
+
+// grid lines
+const G = document.getElementById('grid');
+const colW = (1080 - 2 * M - 11 * 20) / 12;
+let gs = '';
+for (let c = 0; c <= 12; c++) { const x = M + c * (colW + 20) - (c ? 10 : 0); gs += `<line x1="${x}" y1="0" x2="${x}" y2="1920" stroke="#1B2F54" stroke-opacity=".06" stroke-width="2"/>`; }
+for (const y of [250, 1570]) gs += `<line x1="0" y1="${y}" x2="1080" y2="${y}" stroke="#1B2F54" stroke-opacity=".12" stroke-width="2"/>`;
+G.innerHTML = gs;
+
+const hook1 = mk('<div class="h">أكو هواية شركات بالرف…</div>', 5);
+const hook2 = mk('<div class="h red">ليش تثق بهاي؟</div>', 5);
+const ctx1 = mk('<div class="h">لا تختار من الشكل.</div>', 5);
+const ctx2 = mk('<div class="h red">شوف شنو وراه.</div>', 5);
+const n1 = mk('<div class="num">01</div>', 2), n2 = mk('<div class="num">02</div>', 2);
+const p1 = mk('<div class="h2">4 شارات بالكتالوج</div>', 5);
+const p1s = mk('<div class="tag">HALAL · ISO · GMP · FDA</div>', 5);
+const p2 = mk('<div class="h2">صيدلاني يجاوبك</div>', 5);
+const p2s = mk('<div class="s">استشارة ببلاش بالواتساب<br>يختارلك اللي يناسبك</div>', 5);
+const b1 = mk('<div class="bub me">شنو يناسب بشرتي؟</div>', 5);
+const b2 = mk('<div class="bub ph">أختارلك حسب بشرتك 👌</div>', 5);
+const tease = mk('<div class="h2">باچر: روتين <span class="ltr">2027</span> بخطوتين</div>', 5);
+const tease2 = mk('<div class="s">تابعنا</div>', 5);
+const cta1 = mk('<div class="h2" style="font-size:72px">دز كلمة <span style="background:#B3202A;color:#fff;padding:0 18px;border-radius:12px">كرسمس</span> بالدايركت</div>', 5);
+const cta2 = mk('<div class="s" style="font-weight:800;font-size:54px">العرض لحد 31 كانون الأول</div>', 5);
+const cta3 = mk('<div class="s">أو واتساب <span class="ltr">07741050454</span></div>', 5);
+const disc = mk('<div class="disc">-25%</div>', 6);
+const rule = mk('<div class="rule" style="width:920px"></div>', 3);
+const logo = mk('<img src="../assets/logo-lockup-navy.png" style="width:300px;display:block">', 3);
+// shelf of blank, brandless boxes (3 rows x 4)
+const boxes = []; for (let i = 0; i < 12; i++) boxes.push(mk('<div class="box"></div>', 2));
+const hero = mk('<img class="pack" style="height:300px" src="../assets/packs/rozex-plus.png">', 3);
+const BADGES = ['halal', 'iso', 'gmp', 'fda'].map(n => mk(`<img class="badge" src="../assets/badges/badge-${n}.png">`, 4));
+const PACKS = ['all-skin', 'atovia', 'dark-spots', 'rozex-plus'].map(n => mk(`<img class="pack" src="../assets/packs/${n}.png">`, 3));
+
+function render(t) {
+  for (const c of L.children) c.style.display = 'none';
+  // grid nudges on each stamp
+  let shake = 0; for (const s of STAMPS) { const k = t - s; if (k >= 0 && k < .15) shake = Math.sin(k * 120) * 6 * (1 - k / .15); }
+  G.style.transform = `translate(0,${shake}px)`;
+
+  if (t < T_P1) {
+    if (t < T_CTX) { put(hook1, { x: RIGHT, y: 360, ax: 1 }); put(hook2, { x: RIGHT, y: 500, ax: 1 }); }
+    else { const w1 = wipe(t, T_CTX), w2 = wipe(t, T_CTX + .4);
+      put(ctx1, { x: RIGHT + w1.dx, y: 360, ax: 1, o: w1.o }); put(ctx2, { x: RIGHT + w2.dx, y: 500, ax: 1, o: w2.o }); }
+    // shelf: 4 columns x 3 rows, the centre-right box becomes a real pack at 1.5 s; boxes drop away in the context
+    boxes.forEach((b, i) => {
+      const c = i % 4, r = Math.floor(i / 4), x = 185 + c * 237, y = 920 + r * 300;
+      if (i === 6 && t >= 1.5) return;
+      const fall = easeOut(lin(t, T_CTX + .1 + c * .08 + r * .05, .5));
+      put(b, { x, y: y + fall * 900, o: 1 - fall });
+    });
+    if (t >= 1.5) { const k = easeOut(lin(t, 1.5, .3)); put(hero, { x: 185 + 2 * 237, y: 920 + 300 + 130, ay: 1, s: .7 + .3 * k + (t > T_CTX ? 0 : 0) }); }
+    put(rule, { x: 540, y: 640, o: 1 });
+  }
+
+  if (t >= T_P1 && t < T_P2) {
+    const w = wipe(t, T_P1);
+    put(n1, { x: RIGHT + w.dx, y: 300, ax: 1, ay: 0, o: w.o });
+    put(p1, { x: RIGHT + w.dx, y: 650, ax: 1, o: w.o });
+    put(rule, { x: 540, y: 730 });
+    put(p1s, { x: RIGHT, y: 790, ax: 1, o: lin(t, 9.4, .3) });
+    BADGES.forEach((b, i) => {
+      const s0 = STAMPS[i]; if (t < s0) return;
+      const k = lin(t, s0, .14), sc = 1.7 - .7 * easeOut(k), rot = -10 * (1 - k);
+      const c = i % 2, r = Math.floor(i / 2);
+      put(b, { x: RIGHT - 160 - c * 380, y: 1060 + r * 360, s: sc, r: rot, o: clamp(k * 3) });
+    });
+  }
+
+  if (t >= T_P2 && t < T_TEASE) {
+    const w = wipe(t, T_P2);
+    put(n2, { x: RIGHT + w.dx, y: 300, ax: 1, ay: 0, o: w.o });
+    put(p2, { x: RIGHT + w.dx, y: 650, ax: 1, o: w.o });
+    put(rule, { x: 540, y: 730 });
+    put(p2s, { x: RIGHT, y: 860, ax: 1, o: lin(t, T_P2 + .4, .3) });
+    const k1 = easeOut(lin(t, T_P2 + .8, .25)), k2 = easeOut(lin(t, T_P2 + 1.8, .25));
+    put(b1, { x: RIGHT, y: 1140 + (1 - k1) * 40, ax: 1, o: k1 });
+    put(b2, { x: M, y: 1310 + (1 - k2) * 40, ax: 0, o: k2 });
+  }
+
+  if (t >= T_TEASE && t < T_CTA) {
+    const f = easeOut(lin(t, T_TEASE, .4));
+    put(tease, { x: RIGHT, y: 820, ax: 1, o: f });
+    put(tease2, { x: RIGHT, y: 940, ax: 1, o: lin(t, T_TEASE + .4, .3) });
+    put(rule, { x: 540, y: 720, s: 1 });
+    rule.style.transform += ` scaleX(${f})`;
+  }
+
+  if (t >= T_CTA) {
+    const w1 = wipe(t, T_CTA), w2 = wipe(t, T_CTA + .3), w3 = wipe(t, T_CTA + .5);
+    put(cta1, { x: RIGHT + w1.dx, y: 380, ax: 1, o: w1.o });
+    put(cta2, { x: RIGHT + w2.dx, y: 510, ax: 1, o: w2.o });
+    put(cta3, { x: RIGHT + w3.dx, y: 600, ax: 1, o: w3.o });
+    put(rule, { x: 540, y: 1400 });
+    const xs = [180, 420, 660, 900];
+    PACKS.forEach((p, i) => { const k = easeOut(lin(t, T_CTA + .2 + i * .1, .35)); put(p, { x: xs[i], y: 1398 + (1 - k) * 40, ay: 1, o: k }); });
+    put(disc, { x: 170, y: 760, r: -10, s: easeOut(lin(t, T_CTA + 1.2, .2)) });
+    put(logo, { x: RIGHT, y: 1480, ax: 1, o: lin(t, T_CTA + .8, .3) });
+  }
+}
+window.render = render; window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS;
+render(0);
+</script>
+</body>
+</html>
