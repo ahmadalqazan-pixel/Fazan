@@ -6,372 +6,406 @@
 html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
 </style></head><body><canvas id="c"></canvas>
 <script type="module">
-import { clamp, lerp, seg, ss, eio, eo, back, hash, track } from '/core/lib.js';
+import { clamp, lerp, seg, ss, eio, eo, ei, back, mulberry, track, TAU } from '/core/lib.js';
 
 const W = innerWidth, H = innerHeight;
 const cv = document.getElementById('c'); cv.width = W; cv.height = H;
 const ctx = cv.getContext('2d');
 const L = new OffscreenCanvas(W, H), lx = L.getContext('2d');   // pack layer (lit by the light band)
 
-// palette (TREATMENT §0)
-const STAGE = '#050B08', WHITE = '#F2EFE6', GREY = '#9DA59F', GOLD = '#D8B25E', RED = '#A3222B';
+const STAGE = '#050B08', WHITE = '#F2EFE6', GREY = '#A9B0AA', GOLD = '#D8B25E', RED = '#B3262F';
 
-// ---------- timeline (one source for picture and sound) ----------
+// ---------- timeline: 120 bpm, a bar = 2 s, 10 bars = 20 s, loops ----------
+const BUNDLE_T = [4, 6, 8, 10];
 const T = {
-  hook1: [0.30, 0.60, 0.90], hook2: [1.25, 1.45, 1.65, 1.85],
-  breath: 2.70, turn: 3.00, hookGone: 3.65, light: [3.00, 4.30],
-  line2: [3.45, 6.50],
-  b1: 6.0, b1Text: [6.15, 8.65], b2: 8.4, b2Text: [8.45, 10.80],
-  offer: 10.8, gap: [10.30, 10.70], digits: [10.70, 11.10, 11.25, 11.40], khasm: 11.75, delivery: 12.6,
-  chat: 16.2, q1: 16.16, typing: [16.4, 16.6], q2: 16.62,
-  badges: 19.6, land: 19.8,
-  cta: 21.75, ctaLight: [21.75, 22.75], cta1: 21.85, cta2: 22.0,
-  outro: [25.6, 26.05], end: 26.1,   // outro: back to the first frame, so the Reel loops seamlessly
+  hookOut: [2.0, 2.25], light: [2.0, 3.0], blur: [2.0, 2.6], line2: [2.3, 3.95],
+  offer: 12.0, land: 12.1, khasm: 12.35, delivery: 12.7,
+  cta: 14.0, cta1: 14.15, wa: 14.55, date: 14.8, pill: 15.2, badges: 15.5,
+  loop: 19.6, end: 20.0,
 };
+const BUNDLES = [   // names and prices exactly as given by the client (IQD)
+  { name: ['باقة', 'الحبوب'], packs: ['antiacne', 'rozex'],        was: '53,000', now: '39,750' },
+  { name: ['باقة', 'الشعر'],  packs: ['hairshampoo', 'hairspray'], was: '56,000', now: '42,000' },
+  { name: ['باقة', 'البقع'],  packs: ['allskin', 'darkspots'],     was: '47,000', now: '35,250' },
+  { name: ['باقة', 'الشتاء'], packs: ['allskin', 'atovia'],        was: '49,000', now: '36,750' },
+];
 window.DUR = T.end;
 window.EV = [
-  ...T.hook1.map((t, i) => ({ t, type: 'tick', i })),
-  ...T.hook2.map((t, i) => ({ t, type: 'tickRed', i })),
-  { t: T.breath, type: 'breath' },
-  { t: T.turn, type: 'shimmer' }, { t: T.turn, type: 'whoosh' },
-  { t: 4.55, type: 'whooshSoft' }, { t: T.line2[0], type: 'click' },
-  { t: T.b1, type: 'whoosh' }, { t: T.b1Text[0], type: 'click' },
-  { t: T.b2, type: 'whoosh' }, { t: T.b2Text[0], type: 'click' },
-  { t: T.gap[0], type: 'silence', d: T.gap[1] - T.gap[0] },
-  { t: T.offer, type: 'expand' },
-  ...[0, 1, 2, 3].map(k => ({ t: T.digits[0] + k * .0625, type: 'grain' })),
-  ...T.digits.slice(1).map(t => ({ t, type: 'lock' })),
-  { t: T.digits[3], type: 'drop' },
-  { t: T.khasm, type: 'click' }, { t: T.delivery, type: 'click' },
-  { t: T.chat, type: 'expand' }, { t: T.q1, type: 'bubble' }, { t: T.typing[0], type: 'typing' }, { t: T.q2, type: 'bubble' },
-  { t: T.badges, type: 'expand' }, { t: T.land, type: 'land' },
-  { t: T.cta, type: 'expand' }, { t: T.cta, type: 'shimmer' }, { t: T.cta1, type: 'click' }, { t: T.cta2, type: 'click' },
-  { t: T.outro[0], type: 'retract' },
-  { t: T.turn, type: 'music', bpm: 100 },
+  { t: 0, type: 'music', bpm: 120 },
+  { t: T.hookOut[0], type: 'whoosh' }, { t: T.light[0], type: 'shimmer' }, { t: T.line2[0], type: 'click' },
+  ...BUNDLE_T.flatMap(t => [{ t: t - .35, type: 'whip' }, { t: t + .05, type: 'click' }, { t: t + .35, type: 'strike' }, { t: t + .6, type: 'price' }, { t: t + .6, type: 'glint' }]),
+  { t: T.offer, type: 'expand' }, { t: T.land, type: 'slam' }, { t: T.land, type: 'glint' }, { t: T.khasm, type: 'click' }, { t: T.delivery, type: 'click' },
+  { t: T.cta, type: 'expand' }, { t: T.cta1, type: 'click' }, { t: T.wa, type: 'click' }, { t: T.date, type: 'click' },
+  { t: T.pill, type: 'bubble' }, { t: T.badges, type: 'land' }, { t: T.cta1 + .3, type: 'glint' },
+  { t: T.loop, type: 'expand' },
 ];
 
-// ---------- packs: real photos, cropped to their alpha box, one height, one baseline ----------
-const PACKS = [   // right → left in world x (the row reads RTL)
-  ['antiacne',    [294, 158, 738, 972]],
-  ['rozex',       [66, 5, 347, 456]],
-  ['darkspots',   [404, 106, 1083, 1220]],
-  ['atovia',      [451, 92, 760, 1046]],
-  ['hairshampoo', [70, 136, 733, 784]],
-  ['hairspray',   [96, 43, 556, 680]],
-];
-const PH = 520, GAP = 64;
-const packs = [];
-async function loadPacks() {
-  let x = 0;
-  for (const [name, [x0, y0, x1, y1]] of PACKS) {
-    const img = new Image(); img.src = `assets/${name}.png`; await img.decode();
-    const w = Math.round((x1 - x0) * PH / (y1 - y0));
-    const im = new OffscreenCanvas(w, PH); im.getContext('2d').drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, w, PH);
-    const rf = new OffscreenCanvas(w, PH), r = rf.getContext('2d');
-    r.translate(0, PH); r.scale(1, -1); r.drawImage(im, 0, 0); r.setTransform(1, 0, 0, 1, 0, 0);
-    r.globalCompositeOperation = 'destination-in';
-    const g = r.createLinearGradient(0, 0, 0, PH * .4); g.addColorStop(0, 'rgba(0,0,0,.26)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    r.fillStyle = g; r.fillRect(0, 0, w, PH);
-    packs.push({ name, im, rf, w, x: -x - w });
-    x += w + GAP;
+// ---------- packs: real photos, cropped to their alpha box ----------
+const SRC = {
+  antiacne: [294, 158, 738, 972], rozex: [66, 5, 347, 456], darkspots: [404, 106, 1083, 1220],
+  atovia: [451, 92, 760, 1046], hairshampoo: [70, 136, 733, 784], hairspray: [96, 43, 556, 680],
+  allskin: null,   // the client's photo: assets/allskin.png (alpha box found on load)
+};
+const PH = 520;
+const IMG = {};
+function alphaBox(img) {
+  const c = new OffscreenCanvas(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, img.width, img.height).data;
+  let x0 = img.width, y0 = img.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 8) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
   }
-  const rowW = x - GAP; for (const p of packs) p.x += rowW / 2;
+  return [x0, y0, x1 + 1, y1 + 1];
 }
-const xRight = () => packs[0].x + packs[0].w, xLeft = () => packs[packs.length - 1].x;
-const mid = (a, b) => (packs[a].x + packs[a].w + packs[b].x) / 2;   // centre of a pair (a right of b)
+function placeholder() {   // shortcut: shown only until assets/allskin.png arrives; never in a delivered film
+  const w = Math.round(PH * 444 / 814), c = new OffscreenCanvas(w, PH), g = c.getContext('2d');
+  g.setLineDash([14, 10]); g.strokeStyle = GOLD; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, PH - 8);
+  g.fillStyle = WHITE; g.font = '700 30px Inter'; g.textAlign = 'center';
+  g.fillText('All Skin Gel', w / 2, PH / 2 - 10); g.font = '600 22px Inter'; g.fillText('photo pending', w / 2, PH / 2 + 26);
+  return c;
+}
+async function loadPack(name) {
+  let img = new Image(); img.src = `assets/${name}.png`;
+  let box = SRC[name];
+  try { await img.decode(); } catch { img = null; }
+  let im;
+  if (!img) im = placeholder();
+  else {
+    box = box || alphaBox(img);
+    const [x0, y0, x1, y1] = box, w = Math.round((x1 - x0) * PH / (y1 - y0));
+    im = new OffscreenCanvas(w, PH); im.getContext('2d').drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, w, PH);
+  }
+  const w = im.width, rf = new OffscreenCanvas(w, PH), r = rf.getContext('2d');
+  r.translate(0, PH); r.scale(1, -1); r.drawImage(im, 0, 0); r.setTransform(1, 0, 0, 1, 0, 0);
+  r.globalCompositeOperation = 'destination-in';
+  const g = r.createLinearGradient(0, 0, 0, PH * .4); g.addColorStop(0, 'rgba(0,0,0,.24)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  r.fillStyle = g; r.fillRect(0, 0, w, PH);
+  IMG[name] = { im, rf, w };
+}
+const LOGO = {};
+async function loadImg(key, src) { const i = new Image(); i.src = src; await i.decode(); LOGO[key] = i; }
+
+// ---------- worlds: every pack at one height (PH) on one baseline (y = 0); only the camera changes ----------
+// bundle world: the four bundles right → left; inside a bundle the second pack stands a little in front
+const world = [], groups = [];
+const CTA_ROW = ['antiacne', 'rozex', 'allskin', 'darkspots', 'atovia', 'hairshampoo', 'hairspray'], ctaRow = [];
+function layout() {
+  let x = 0;
+  BUNDLES.forEach((b, gi) => {
+    const [a, c] = b.packs.map(n => IMG[n]), ov = Math.round(Math.min(a.w, c.w) * .16);
+    const right = x, ax = x - a.w, cx = ax - c.w + ov;
+    world.push({ name: b.packs[0], x: ax, g: gi }, { name: b.packs[1], x: cx, g: gi });
+    groups.push({ x0: cx, x1: right, c: (cx + right) / 2, w: right - cx });
+    x = cx - 900;
+  });
+  let rx = 0;
+  for (const n of CTA_ROW) { ctaRow.push({ name: n, x: rx - IMG[n].w }); rx -= IMG[n].w + 40; }
+  const rw = -rx - 40; ctaRow.forEach(p => p.x += rw / 2); ctaRow.w = rw;
+}
 
 // ---------- camera: one world → screen function ----------
-const BASE = 0.60;
-let cam = { x: 0, z: 1, y: 0 };
+let cam = { x: 0, z: 1, by: .62 };
 const sx = wx => (wx - cam.x) * cam.z + W / 2;
-const sy = wy => wy * cam.z + H * BASE + cam.y;
+const sy = wy => wy * cam.z + H * cam.by;
 
+const BH = .5 * H / PH;   // a bundle fills half the frame height when it fits the width
+const zFor = g => Math.min(BH, 1010 / groups[g].w);
 let camTrack;
-function rowCam(t) {
+function bundleCam(t) {
   if (!camTrack) {
-    const r = xRight(), l = xLeft(), c = (r + l) / 2, b1 = mid(0, 1), b2 = mid(4, 5);
-    camTrack = track([
-      [0, [r - 260, 1.08]], [3.0, [r - 260, 1.08]],
-      [4.5, [lerp(r, l, .55), 0.92]],
-      [5.7, [c, 0.45]], [6.0, [c, 0.445]],
-      [6.9, [b1, 1.25]], [8.4, [b1, 1.30]],
-      [9.25, [b2, 0.95]], [10.8, [b2, 0.99]],
-    ]);
+    const c0 = groups[0].c - 120, k = [];
+    k.push([0, [c0, .62]], [2, [c0, .62]], [3.55, [c0 + 60, .78]]);
+    groups.forEach((g, i) => { const z = zFor(i), t0 = BUNDLE_T[i]; k.push([t0, [g.c, z]], [t0 + 1.62, [g.c, z * 1.035]]); });
+    k.push([12, [groups[3].c, zFor(3) * 1.04]]);
+    camTrack = track(k);
   }
-  const [x, z] = camTrack(t); return { x, z, y: 0 };
+  const [x, z] = camTrack(t);
+  return { x, z, by: .66 };
 }
-const wideCam = () => ({ x: (xRight() + xLeft()) / 2, z: .445, y: 0 });
+const hookCam = () => bundleCam(0);
 
-// ---------- stage ----------
-function stage(t, floor = 1) {
+// ---------- stage, bokeh, ribbon, glints ----------
+const rnd = mulberry(11);
+const BOKEH = Array.from({ length: 30 }, () => ({ x: rnd() * (W + 300), y: rnd() * H, r: 18 + rnd() ** 2 * 70, a: .07 + rnd() * .16, k: 1 + Math.floor(rnd() * 4), ph: rnd() * TAU, warm: rnd() }));
+function stage(t) {
   ctx.fillStyle = STAGE; ctx.fillRect(0, 0, W, H);
-  let g = ctx.createRadialGradient(W * .5, H * .22, 0, W * .5, H * .22, H * .7);
-  g.addColorStop(0, 'rgba(34,74,54,.42)'); g.addColorStop(1, 'rgba(34,74,54,0)');
+  let g = ctx.createRadialGradient(W * .5, H * .3, 0, W * .5, H * .3, H * .75);
+  g.addColorStop(0, 'rgba(34,74,54,.45)'); g.addColorStop(1, 'rgba(34,74,54,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  g = ctx.createRadialGradient(W * .78, H * .92, 0, W * .78, H * .92, H * .55);   // warm deep-red stage glow
-  g.addColorStop(0, 'rgba(142,27,35,.16)'); g.addColorStop(1, 'rgba(142,27,35,0)');
+  g = ctx.createRadialGradient(W * .8, H * .95, 0, W * .8, H * .95, H * .55);
+  g.addColorStop(0, 'rgba(142,27,35,.18)'); g.addColorStop(1, 'rgba(142,27,35,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // hairline grid in world space: only the camera moves it
-  const a = seg(t, 0, .4) * (1 - ss(seg(t, T.outro[0], T.outro[1]))), step = 48 * cam.z, P = step * 4;
-  const ox = ((W / 2 - cam.x * cam.z) % P + P) % P, oy = ((H * BASE + cam.y) % P + P) % P;
-  ctx.lineWidth = 1;
-  for (let i = -4; i * step < W + P; i++) {
-    const x = Math.round(ox + i * step) + .5;
-    ctx.strokeStyle = `rgba(255,255,255,${(i % 4 === 0 ? .06 : .03) * a})`;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  // gold bokeh lights, a little parallax with the camera; twinkle periods divide 20 s so the loop is exact
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const b of BOKEH) {
+    const x = ((b.x - cam.x * cam.z * .06) % (W + 300) + W + 300) % (W + 300) - 150;
+    const a = b.a * (.65 + .35 * Math.sin(TAU * b.k * t / T.end + b.ph));
+    const gr = ctx.createRadialGradient(x, b.y, 0, x, b.y, b.r);
+    const col = b.warm > .5 ? '255,214,140' : '216,178,94';
+    gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(.7, `rgba(${col},${a * .8})`); gr.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = gr; ctx.fillRect(x - b.r, b.y - b.r, b.r * 2, b.r * 2);
   }
-  for (let j = -4; j * step < H + P; j++) {
-    const y = Math.round(oy + j * step) + .5;
-    ctx.strokeStyle = `rgba(255,255,255,${(j % 4 === 0 ? .06 : .03) * a})`;
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-  if (!floor) return;
+  ctx.restore();
+}
+function floor(alpha = 1) {
   const by = sy(0);
-  ctx.globalAlpha = floor;
-  g = ctx.createLinearGradient(0, by, 0, H); g.addColorStop(0, 'rgba(2,6,4,.55)'); g.addColorStop(1, 'rgba(2,6,4,.92)');
+  ctx.globalAlpha = alpha;
+  let g = ctx.createLinearGradient(0, by, 0, H); g.addColorStop(0, 'rgba(2,6,4,.6)'); g.addColorStop(1, 'rgba(2,6,4,.94)');
   ctx.fillStyle = g; ctx.fillRect(0, by, W, H - by);
   g = ctx.createLinearGradient(0, 0, W, 0);
-  g.addColorStop(0, 'rgba(216,178,94,0)'); g.addColorStop(.5, 'rgba(216,178,94,.14)'); g.addColorStop(1, 'rgba(216,178,94,0)');
+  g.addColorStop(0, 'rgba(216,178,94,0)'); g.addColorStop(.5, 'rgba(216,178,94,.16)'); g.addColorStop(1, 'rgba(216,178,94,0)');
   ctx.fillStyle = g; ctx.fillRect(0, by, W, 1);
   ctx.globalAlpha = 1;
 }
+// deep-red satin ribbon: a wave across the frame, shaded by its slope (no cartoon outline)
+function ribbon(y0, amp, wid, t, par = .25) {
+  const n = 90, lam = W * 1.25, off = cam.x * cam.z * par + t * 40;
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const x = -60 + (W + 120) * i / n, ph = TAU * (x + off) / lam;
+    pts.push([x, y0 + amp * Math.sin(ph), Math.cos(ph), .5 + .5 * Math.sin(ph * 2 + 1)]);
+  }
+  for (let i = 0; i < n; i++) {
+    const [xa, ya, sa, ta] = pts[i], [xb, yb] = pts[i + 1];
+    const w1 = wid * (.55 + .45 * Math.abs(sa)), w2 = wid * (.55 + .45 * Math.abs(pts[i + 1][2]));
+    const l = .35 + .65 * (.5 + .5 * sa) * (.6 + .4 * ta);
+    ctx.fillStyle = `rgb(${Math.round(lerp(70, 190, l))},${Math.round(lerp(8, 36, l))},${Math.round(lerp(14, 46, l))})`;
+    ctx.beginPath(); ctx.moveTo(xa, ya - w1 / 2); ctx.lineTo(xb + .6, yb - w2 / 2); ctx.lineTo(xb + .6, yb + w2 / 2); ctx.lineTo(xa, ya + w1 / 2); ctx.fill();
+    if (sa > .55) {   // satin sheen
+      ctx.fillStyle = `rgba(255,170,170,${(sa - .55) * .35})`;
+      ctx.fillRect(xa, ya - w1 * .18, xb - xa + .6, w1 * .1);
+    }
+  }
+}
+// four-point gold glint
+function glint(x, y, t, t0, r = 60) {
+  const p = seg(t, t0, t0 + .6); if (p <= 0 || p >= 1) return;
+  const a = Math.sin(Math.PI * p), s = r * (.5 + .5 * eo(p));
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(x, y); ctx.rotate(p * .6);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, s * .6);
+  g.addColorStop(0, `rgba(255,236,190,${.55 * a})`); g.addColorStop(1, 'rgba(255,236,190,0)');
+  ctx.fillStyle = g; ctx.fillRect(-s, -s, s * 2, s * 2);
+  ctx.fillStyle = `rgba(255,244,214,${.9 * a})`;
+  for (const [w, h] of [[s * .09, s], [s, s * .09]]) {
+    ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(w, 0); ctx.lineTo(0, h); ctx.lineTo(-w, 0); ctx.fill();
+  }
+  ctx.restore();
+}
 function vignette() {
-  const g = ctx.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H * .45, H * .75);
+  const g = ctx.createRadialGradient(W / 2, H * .47, H * .25, W / 2, H * .47, H * .78);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
 
-// ---------- packs + light reveal ----------
-// k: light progress 0→1 (the band crosses world right → left); lit(i): 1 = full, low = dimmed
-function drawPacks(k, lit = () => 1) {
+// ---------- packs + light ----------
+// list: [{name, x}] in world px; k: light 0→1 crossing world fromX → toX; lit: 0..1 for unlit pixels; blur px
+function drawPacks(list, { k = 1, from = 0, to = 0, dark = .5, blur = 0, alpha = 1 } = {}) {
   lx.clearRect(0, 0, W, H);
   const z = cam.z, by = sy(0);
-  packs.forEach((p, i) => {
-    const x = sx(p.x), w = p.w * z, h = PH * z;
-    if (x > W || x + w < 0) return;
+  for (const p of list) {
+    const I = IMG[p.name], x = sx(p.x), w = I.w * z, h = PH * z;
+    if (x > W || x + w < 0) continue;
     const g = lx.createRadialGradient(x + w / 2, by, 0, x + w / 2, by, w * .62);
-    g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     lx.save(); lx.translate(x + w / 2, by); lx.scale(1, .09); lx.translate(-(x + w / 2), -by);
     lx.fillStyle = g; lx.fillRect(x - w, by - w, w * 3, w * 2); lx.restore();
-    lx.drawImage(p.rf, x, by + 2 * z, w, h);
-    lx.drawImage(p.im, x, by - h, w, h);
-    const d = 1 - lit(i);
-    if (d > .001) {   // dim this pack only (packs never overlap)
-      lx.globalCompositeOperation = 'source-atop';
-      lx.fillStyle = `rgba(5,11,8,${.92 * d})`; lx.fillRect(x - 2, by - h - 2, w + 4, h * 1.45 + 4);
-      lx.globalCompositeOperation = 'source-over';
-    }
-  });
-  const front = sx(lerp(xRight() + 500, xLeft() - 500, k)), soft = 220 * z;
+    lx.drawImage(I.rf, x, by + 2 * z, w, h);
+    lx.drawImage(I.im, x, by - h, w, h);
+  }
+  const front = sx(lerp(from, to, k)), soft = 260 * z;
   if (k < 1) {
     lx.globalCompositeOperation = 'source-atop';
     let g = lx.createLinearGradient(front - soft, 0, front + soft * .4, 0);
-    g.addColorStop(0, 'rgba(5,11,8,.95)'); g.addColorStop(1, 'rgba(5,11,8,0)');
+    g.addColorStop(0, `rgba(5,11,8,${dark})`); g.addColorStop(1, 'rgba(5,11,8,0)');
     lx.fillStyle = g; lx.fillRect(Math.min(0, front - soft), 0, Math.max(0, front + soft * .4 - Math.min(0, front - soft)), H);
-    if (k > 0) {   // soft warm glint at the front, ≤ 20 %, on the packs only
+    if (k > 0) {
       g = lx.createLinearGradient(front - soft * .2, 0, front + soft * 1.4, 0);
-      g.addColorStop(0, 'rgba(255,226,160,0)'); g.addColorStop(.25, 'rgba(255,226,160,.18)'); g.addColorStop(1, 'rgba(255,226,160,0)');
+      g.addColorStop(0, 'rgba(255,226,160,0)'); g.addColorStop(.25, 'rgba(255,226,160,.2)'); g.addColorStop(1, 'rgba(255,226,160,0)');
       lx.fillStyle = g; lx.fillRect(0, 0, W, H);
     }
     lx.globalCompositeOperation = 'source-over';
   }
-  ctx.globalAlpha = packAlpha; ctx.drawImage(L, 0, 0); ctx.globalAlpha = 1;
-  if (k > 0 && k < 1) {
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    const g = ctx.createRadialGradient(front, by - PH * z * .5, 0, front, by - PH * z * .5, 520);
-    g.addColorStop(0, 'rgba(216,178,94,.10)'); g.addColorStop(1, 'rgba(216,178,94,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
-  }
+  ctx.save(); ctx.globalAlpha = alpha; if (blur > .2) ctx.filter = `blur(${blur}px)`;
+  ctx.drawImage(L, 0, 0); ctx.restore();
 }
 
-// ---------- type: RTL, word by word ----------
+// ---------- type: RTL, words laid right → left ----------
 const texts = [];
-let packAlpha = 1;
-// words laid right → left (spaces break Arabic joining, so each word is shaped alone)
-function words(ws, tIn, tOut, y, size, color, id, t, { stagger = .06, weight = 700, line = false } = {}) {
-  const times = Array.isArray(tIn) ? tIn : ws.map((_, i) => tIn + i * stagger);
-  if (t < times[0]) return;
-  const gone = tOut == null ? 1 : 1 - eo(seg(t, tOut - .22, tOut));
-  if (gone <= 0) return;
+function words(ws, tIn, tOut, y, size, color, id, t, { stagger = .05, weight = 700, line = false, fit = .92, exact = false, font = 'Kufi', strike = null, shadow = 0 } = {}) {
+  const times = ws.map((_, i) => tIn + i * stagger);
+  if (t < times[0]) return null;
+  const gone = tOut == null ? 1 : 1 - eo(seg(t, tOut - .2, tOut));
+  if (gone <= 0) return null;
   ctx.save();
-  ctx.font = `${weight} ${size}px Kufi`; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  const ww = ws.map(w => ctx.measureText(w).width), sp = size * .28;
-  const tw = ww.reduce((a, b) => a + b, 0) + sp * (ws.length - 1), xr = W / 2 + tw / 2;
-  ctx.translate(0, y); ctx.scale(1, Math.max(gone, .001)); ctx.translate(0, -y);   // exit: squash flat
+  ctx.font = `${weight} ${size}px ${font}`;
+  let ww = ws.map(w => ctx.measureText(w).width), sp = size * .28, tw = ww.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  if (exact || tw > fit * W) {   // fit the width (exact: fill it), never overflow
+    const s = fit * W / tw; size *= s; ww = ww.map(v => v * s); sp *= s; tw *= s;
+    ctx.font = `${weight} ${size}px ${font}`;
+  }
+  ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const xr = W / 2 + tw / 2;
+  ctx.translate(0, y); ctx.scale(1, Math.max(gone, .001)); ctx.translate(0, -y);
+  if (shadow) { ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = shadow; }
   let x = xr;
   ws.forEach((w, i) => {
-    const p = seg(t, times[i], times[i] + .24);
+    const p = tIn < 0 ? 1 : seg(t, times[i], times[i] + .2);
     if (p > 0) {
       ctx.globalAlpha = clamp(p * 2.5);
       ctx.fillStyle = Array.isArray(color) ? color[i] : color;
-      ctx.fillText(w, x, y + (1 - back(p, 1.3)) * 26);
+      ctx.fillText(w, x, y + (1 - back(p, 1.3)) * 30);
     }
     x -= ww[i] + sp;
   });
-  if (line) {   // gold hairline under the line, grows from the right (RTL)
-    const lw = (tw + 40) * eo(seg(t, times[0] + .15, times[0] + .6));
-    ctx.globalAlpha = 1; ctx.fillStyle = GOLD; ctx.fillRect(xr + 20 - lw, y + size * .85, lw, 2);
+  ctx.shadowColor = 'transparent';
+  if (line) {
+    const lw = (tw + 40) * eo(seg(t, times[0] + .1, times[0] + .5));
+    ctx.globalAlpha = 1; ctx.fillStyle = GOLD; ctx.fillRect(xr + 20 - lw, y + size * .82, lw, 3);
+  }
+  if (strike != null) {   // red strike through, drawn right → left
+    const sw = (tw + 24) * eo(seg(t, strike, strike + .25));
+    ctx.globalAlpha = 1; ctx.fillStyle = RED; ctx.fillRect(xr + 12 - sw, y - size * .04, sw, Math.max(4, size * .07));
   }
   ctx.restore();
-  if (t >= times[times.length - 1] + .24 && gone > .99)
-    texts.push({ id, text: ws.join(' '), x0: W / 2 - tw / 2, y0: y - size * .7, x1: W / 2 + tw / 2, y1: y + size * .7 });
+  const box = { id, text: ws.join(' '), x0: W / 2 - tw / 2, y0: y - size * .7, x1: W / 2 + tw / 2, y1: y + size * .7 };
+  if (t >= times[times.length - 1] + .2 && gone > .99) texts.push(box);
+  return box;
 }
 
 // ---------- scenes ----------
-function sceneRow(t) {   // 0 – 10.8: hook, light reveal, bundles (one continuous camera)
-  cam = rowCam(t);
-  stage(t, .3 + .7 * ss(seg(t, 2.9, 3.5)));
-  if (t >= T.light[0] - .05) {
-    const lit = i => {
-      if (t < T.b1) return 1;
-      const b1 = i <= 1, b2 = i >= 4, out = lerp(1, .1, ss(seg(t, T.b1, T.b1 + .5)));
-      if (b1) return lerp(1, .1, ss(seg(t, T.b2, T.b2 + .5)));
-      if (b2) return lerp(out, 1, ss(seg(t, T.b2, T.b2 + .5)));
-      return out;
-    };
-    drawPacks(eio(seg(t, T.light[0], T.light[1])), lit);
-  }
-  // hook: the lines squash into a gold hairline that retracts to a point
-  if (t < T.hookGone) {
-    const e = seg(t, T.turn + .2, T.turn + .5), sq = 1 - eo(e), push = 1 + .04 * ss(seg(t, 0, T.turn)), cy = H * .42;
-    ctx.save(); ctx.translate(W / 2, cy); ctx.scale(push, push * Math.max(sq, .001)); ctx.translate(-W / 2, -cy);
-    words(['هدية', 'الكرسمس', 'هالسنة…'], T.hook1, null, cy - 72, 74, WHITE, 'hook1', t);
-    words(['لا', 'ورد', 'ولا', 'عطر'], T.hook2, null, cy + 62, 96, RED, 'hook2', t);
-    ctx.restore();
-    if (e > 0) {
-      texts.length = 0;   // squashing: no longer readable
-      const lw = 760 * (1 - eio(seg(t, T.turn + .4, T.hookGone)));
-      ctx.fillStyle = GOLD; ctx.globalAlpha = .9; ctx.fillRect(W / 2 - lw / 2, cy - 1, lw, 2); ctx.globalAlpha = 1;
-    }
-  }
-  words(['هدية', 'تهتم', 'بيها', 'كل', 'يوم'], T.line2[0], T.line2[1], H * .28, 76, WHITE, 'line2', t, { line: true });
-  words(['باقة', 'الحبوب'], T.b1Text[0], T.b1Text[1], H * .80, 96, WHITE, 'b1', t, { line: true });
-  words(['باقة', 'الشعر'], T.b2Text[0], T.b2Text[1], H * .80, 96, WHITE, 'b2', t, { line: true });
-}
-
-function sceneOffer(t) {   // 10.8 – 16.2: the one giant number
-  cam = { ...wideCam(), y: H * .25 };
+function sceneBundles(t) {   // 0 – 12: hook over the blurred packs, light reveal, four bundles (one camera)
+  cam = bundleCam(t);
   stage(t);
-  drawPacks(1, () => .22);
-  const cy = H * .36;
-  const g = ctx.createRadialGradient(W / 2, cy, 0, W / 2, cy, 560);
-  g.addColorStop(0, `rgba(216,178,94,${.16 * eo(seg(t, T.digits[3], T.digits[3] + .4))})`); g.addColorStop(1, 'rgba(216,178,94,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  // digits scramble in their own slots and lock one per sixteenth
-  ctx.save();
-  ctx.font = '700 400px Inter'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-  const ch = ['2', '5', '%'], cw = ch.map(c => ctx.measureText(c).width * .955), tw = cw.reduce((a, b) => a + b, 0);
-  let x = W / 2 - tw / 2;
-  ch.forEach((c, i) => {
-    const lock = T.digits[i + 1], cx = x + cw[i] / 2; x += cw[i];
-    if (t < T.digits[0]) return;
-    let s = c, sc = 1;
-    if (t < lock) s = c === '%' ? '' : String(Math.floor(hash(Math.floor(t * 16) * 7 + i) * 10));
-    else sc = .92 + .08 * back(seg(t, lock, lock + .15), 2.2);
-    if (!s) return;
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
-    ctx.fillStyle = t < lock ? 'rgba(216,178,94,.45)' : GOLD;
-    ctx.shadowColor = 'rgba(216,178,94,.35)'; ctx.shadowBlur = t < lock ? 0 : 40;
-    ctx.fillText(s, 0, 0); ctx.restore();
-  });
-  ctx.restore();
-  if (t >= T.digits[3] + .15) texts.push({ id: 'pct', text: '25%', x0: W / 2 - tw / 2, y0: cy - 200, x1: W / 2 + tw / 2, y1: cy + 200 });
-  words(['خصم'], T.khasm, null, H * .53, 120, WHITE, 'khasm', t);
-  words(['توصيل', 'مجاني', 'لمنتجين', 'أو', 'أكثر'], T.delivery, null, H * .615, 58, GREY, 'delivery', t, { weight: 600, line: true });
-}
-
-function bubble(t, t0, txt, side, y, gold, id) {
-  const p = seg(t, t0, t0 + .24); if (p <= 0) return;
-  ctx.save();
-  ctx.font = '600 64px Kufi'; ctx.direction = 'rtl'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-  const tw = ctx.measureText(txt).width, bw = tw + 104, bh = 150, m = 64;
-  const x = side === 'r' ? W - m - bw : m, ax = side === 'r' ? x + bw : x;   // grows from its outer bottom corner
-  const s = back(p, 1.3);
-  ctx.translate(ax, y + bh); ctx.scale(s, s); ctx.translate(-ax, -(y + bh));
-  ctx.globalAlpha = clamp(p * 3);
-  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 12;
-  ctx.fillStyle = gold ? '#14201A' : '#18241F';
-  ctx.beginPath(); ctx.roundRect(x, y, bw, bh, side === 'r' ? [40, 40, 8, 40] : [40, 40, 40, 8]); ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.lineWidth = gold ? 2 : 1; ctx.strokeStyle = gold ? GOLD : 'rgba(255,255,255,.09)'; ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(x + 30, y + 1, bw - 60, 1);   // inner top highlight
-  ctx.fillStyle = WHITE; ctx.fillText(txt, x + bw / 2, y + bh / 2 + 4);
-  ctx.restore();
-  if (p >= 1) texts.push({ id, text: txt, x0: x, y0: y, x1: x + bw, y1: y + bh });
-}
-function sceneChat(t) {   // 16.2 – 19.6: a pharmacist picks for you
-  cam = { x: 0, z: 1, y: lerp(60, -40, ss(seg(t, T.chat, T.badges + .2))) };   // slow rise
-  stage(t, 0);
-  const oy = cam.y;
-  bubble(t, T.q1, 'ما تعرف شنو يناسبك؟', 'r', H * .36 + oy, false, 'q1');
-  if (t >= T.typing[0] && t < T.q2) {   // typing dots
-    const x = 72, y = H * .48 + oy;
-    ctx.fillStyle = '#14201A'; ctx.beginPath(); ctx.roundRect(x, y, 170, 96, 40); ctx.fill();
-    for (let k = 0; k < 3; k++) {
-      const a = .35 + .65 * Math.max(0, Math.sin((t - T.typing[0]) * 14 - k * 1.1));
-      ctx.fillStyle = `rgba(216,178,94,${a})`; ctx.beginPath(); ctx.arc(x + 50 + k * 35, y + 48, 9, 0, 7); ctx.fill();
-    }
-  }
-  bubble(t, T.q2, 'صيدلاني يختارلك ببلاش', 'l', H * .48 + oy, true, 'q2');
-  if (t >= T.q2 + .2) {   // the accent "speaking" dot under the pharmacist's line
-    const a = .6 + .4 * Math.sin(t * 5);
-    ctx.fillStyle = `rgba(216,178,94,${a})`; ctx.beginPath(); ctx.arc(80, H * .48 + oy + 186, 7, 0, 7); ctx.fill();
-  }
-}
-
-function sceneBadges(t) {   // 19.6 – 21.7: four marks snap into a row on one beat
-  cam = { x: 0, z: 1, y: 0 };
-  stage(t, 0);
-  const labels = ['Halal', 'ISO', 'GMP', 'FDA'], tw = 222, th = 150, gap = 22;
-  const total = labels.length * tw + (labels.length - 1) * gap, y = H * .44;
-  labels.forEach((lab, i) => {
-    const xEnd = W / 2 + total / 2 - tw - i * (tw + gap);   // Halal on the right (RTL reading)
-    const p = seg(t, T.badges + i * .025, T.land);
-    if (p <= 0) return;
-    const q = back(p, 1.3), side = i < 2 ? 1 : -1;
-    const x = lerp(xEnd + side * 160, xEnd, q), yy = lerp(y + 520, y, q) - Math.sin(Math.PI * clamp(q)) * 60;
-    ctx.save();
-    ctx.globalAlpha = clamp(p * 3);
-    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
-    ctx.fillStyle = '#121D18'; ctx.beginPath(); ctx.roundRect(x, yy, tw, th, 28); ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.10)'; ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fillRect(x + 24, yy + 1, tw - 48, 1);
-    ctx.font = '700 56px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE;
-    ctx.fillText(lab, x + tw / 2, yy + th / 2 + 2);
+  const g0 = groups[0];
+  ribbon(sy(-PH * .55), 46 * cam.z, 64 * cam.z, t);
+  floor(.6 + .4 * ss(seg(t, 2, 2.6)));
+  const from = g0.x1 + 300, to = groups[1].x0 - 300;
+  drawPacks(world, { k: t < T.light[0] ? 0 : eio(seg(t, T.light[0], T.light[1])), from, to, dark: .4,
+    blur: lerp(6, 0, ss(seg(t, T.blur[0], T.blur[1]))) });
+  // the hook: on screen whole from the first frame, 80 % of the width
+  if (t < T.hookOut[1]) {
+    const e = seg(t, T.hookOut[0], T.hookOut[1]), sq = 1 - eo(e), cy = H * .45;
+    ctx.save(); ctx.translate(0, cy); ctx.scale(1, Math.max(sq, .001)); ctx.translate(0, -cy);
+    const g = ctx.createRadialGradient(W / 2, cy, 0, W / 2, cy, W * .75);   // a soft scrim so the words read over the packs
+    g.addColorStop(0, 'rgba(3,8,6,.62)'); g.addColorStop(1, 'rgba(3,8,6,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, cy - 420, W, 840);
+    words(['هدية', 'الكرسمس', 'هالسنة…'], -1, null, cy - 100, 200, WHITE, 'hook1', t, { fit: .8, exact: true, shadow: 30 });
+    words(['لا', 'ورد', 'ولا', 'عطر'], -1, null, cy + 110, 260, RED, 'hook2', t, { fit: .8, exact: true, shadow: 30 });
     ctx.restore();
-    if (t >= T.land + .1) texts.push({ id: 'badge' + i, text: lab, x0: x, y0: yy, x1: x + tw, y1: yy + th });
+    if (e > 0) texts.length = 0;
+  }
+  words(['هدية', 'تهتم', 'بيها', 'كل', 'يوم'], T.line2[0], T.line2[1], H * .2, 122, WHITE, 'line2', t, { line: true, shadow: 24 });
+  // glints as the light passes the first bundle
+  glint(sx(g0.x1 - 30), sy(-PH * .97), t, 2.25, 70); glint(sx(g0.x0 + 60), sy(-PH * .9), t, 2.5, 60);
+  // the bundles: name above, was / now price under, all on the bar
+  BUNDLES.forEach((b, i) => {
+    const t0 = BUNDLE_T[i], t1 = t0 + 1.82, g = groups[i];
+    if (t < t0 - .05 || t > t1) return;
+    const top = sy(-PH), base = sy(0);
+    words(b.name, t0 + .05, t1, Math.max(150, top - 120), 150, WHITE, 'name' + i, t, { shadow: 24 });
+    const sh = ctx.createLinearGradient(0, base, 0, H); sh.addColorStop(0, 'rgba(3,8,6,0)'); sh.addColorStop(.25, 'rgba(3,8,6,.7)');
+    ctx.fillStyle = sh; ctx.fillRect(0, base, W, H - base);
+    words(['كان', b.was, 'د.ع'], t0 + .2, t1, base + 120, 72, GREY, 'was' + i, t, { weight: 600, strike: t0 + .35 });
+    const p = seg(t, t0 + .6, t0 + .72), gone = 1 - eo(seg(t, t1 - .2, t1));
+    if (p > 0 && gone > 0) {   // the new price lands in one hit
+      ctx.save(); const y = base + 260, s = lerp(1.35, 1, ei(p)) * (p < 1 ? 1 : .97 + .03 * back(seg(t, t0 + .72, t0 + .9), 2));
+      ctx.translate(W / 2, y); ctx.scale(s, s * Math.max(gone, .001)); ctx.translate(-W / 2, -y);
+      ctx.globalAlpha = clamp(p * 3);
+      words(['صار', b.now, 'د.ع'], -1, null, y, 130, [WHITE, GOLD, GOLD], 'now' + i, t, { shadow: 30 });
+      ctx.restore();
+    }
+    glint(sx(g.x1) - 40, top + 40, t, t0 + .6, 80);
   });
-  const lw = total * eo(seg(t, T.land, T.land + .35));   // one gold hairline lands with them
-  ctx.fillStyle = GOLD; ctx.fillRect(W / 2 + total / 2 - lw, y + th + 40, lw, 2);
 }
 
-function sceneCta(t) {   // 21.7 – 25: the full row again, lit in gold (rhymes with the reveal)
-  const w = wideCam();
-  cam = { x: w.x, z: lerp(.445, .47, ss(seg(t, T.cta, T.end))), y: 0 };
-  const out = seg(t, T.outro[0], T.outro[1]);   // the light goes out: last frame = first frame
-  stage(t, lerp(1, .3, ss(out)));
-  packAlpha = 1 - ss(out);
-  drawPacks(eio(seg(t, T.ctaLight[0], T.ctaLight[1])));
-  packAlpha = 1;
-  words(['دز', 'كلمة', '«كرسمس»', 'بالدايركت'], T.cta1, T.outro[0] + .25, H * .27, 66, [WHITE, WHITE, GOLD, WHITE], 'cta1', t);
-  words(['العرض', 'لحد', '31', 'كانون', 'الأول'], T.cta2, T.outro[0] + .25, H * .335, 56, GREY, 'cta2', t, { weight: 600, line: true });
+function sceneOffer(t) {   // 12 – 14: 25 % in one hit
+  cam = { x: (groups[0].x1 + groups[3].x0) / 2, z: .3, by: .8 };
+  stage(t);
+  ribbon(H * .56, 40, 60, t, .1);
+  const cy = H * .4, p = seg(t, T.offer, T.land);
+  ctx.save();
+  ctx.font = '800 100px Inter';
+  const size = 100 * .9 * W / ctx.measureText('25%').width;
+  ctx.font = `800 ${size}px Inter`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const y = lerp(cy - 420, cy, ei(p)), sq = t < T.land ? 1 : 1 - .1 * Math.exp(-(t - T.land) * 18) * Math.cos((t - T.land) * 40);
+  if (p > 0) {
+    const flash = Math.exp(-Math.max(0, t - T.land) * 6);
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createRadialGradient(W / 2, cy, 0, W / 2, cy, 640);
+    g.addColorStop(0, `rgba(216,178,94,${.12 + .25 * flash})`); g.addColorStop(1, 'rgba(216,178,94,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (t > T.land) {   // shock ring
+      const r = 200 + 900 * eo(seg(t, T.land, T.land + .6));
+      ctx.strokeStyle = `rgba(216,178,94,${.5 * (1 - seg(t, T.land, T.land + .6))})`; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(W / 2, cy, r, r * .55, 0, 0, TAU); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.translate(W / 2, y); ctx.scale(1 / sq, sq);
+    ctx.shadowColor = 'rgba(216,178,94,.45)'; ctx.shadowBlur = 50;
+    ctx.fillStyle = GOLD; ctx.fillText('25%', 0, 0);
+  }
+  ctx.restore();
+  if (t >= T.land + .1) texts.push({ id: 'pct', text: '25%', x0: W * .05, y0: cy - size * .4, x1: W * .95, y1: cy + size * .4 });
+  [[-.36, -.1], [.38, -.16], [-.2, .14], [.3, .16], [0, -.22]].forEach(([dx, dy], i) => glint(W / 2 + dx * W, cy + dy * H * .5, t, T.land + i * .05, 70 + i * 8));
+  words(['خصم'], T.khasm, null, H * .6, 190, WHITE, 'khasm', t, { shadow: 24 });
+  words(['توصيل', 'مجاني', 'لمنتجين', 'أو', 'أكثر'], T.delivery, null, H * .7, 93, GREY, 'delivery', t, { weight: 600, line: true });
 }
 
-// ---------- transitions: the next shot expands from a point (UI expand); no fades, no blank frames ----------
+function sceneCta(t) {   // 14 – 19.6: CTA with the pharmacist and the marks merged in
+  cam = { x: 0, z: Math.min(.5, 1010 / ctaRow.w) * lerp(1, 1.03, ss(seg(t, T.cta, T.loop))), by: .33 };
+  stage(t);
+  ribbon(sy(-PH * .5), 30 * cam.z * 2, 40 * cam.z * 2, t, .1);
+  floor();
+  drawPacks(ctaRow, { k: eio(seg(t, T.cta, T.cta + 1)), from: ctaRow[0].x + ctaRow.w + 300, to: ctaRow[ctaRow.length - 1].x - 300, dark: .9 });
+  const lg = LOGO.word, lw = 420, lh = lw * lg.height / lg.width;   // the client's own logo file
+  ctx.globalAlpha = eo(seg(t, T.cta, T.cta + .4)); ctx.drawImage(lg, W / 2 - lw / 2, H * .075, lw, lh); ctx.globalAlpha = 1;
+  const b1 = words(['دز', 'كلمة', '«كرسمس»'], T.cta1, null, H * .445, 150, [WHITE, WHITE, GOLD], 'cta1', t, { shadow: 24 });
+  words(['بالدايركت'], T.cta1 + .15, null, H * .53, 150, WHITE, 'cta1b', t, { shadow: 24 });
+  words(['أو', 'واتساب', '07741050454'], T.wa, null, H * .615, 84, WHITE, 'wa', t, { weight: 600 });
+  words(['العرض', 'لحد', '31', 'كانون', 'الأول'], T.date, null, H * .675, 70, GREY, 'date', t, { weight: 600, line: true });
+  // the pharmacist, as one gold-edged pill
+  const pp = seg(t, T.pill, T.pill + .24);
+  if (pp > 0) {
+    ctx.save();
+    ctx.font = '600 60px Kufi'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const s = 'صيدلاني يختارلك ببلاش', tw = ctx.measureText(s).width, bw = tw + 110, bh = 112, y = H * .765;
+    ctx.translate(W / 2, y); ctx.scale(back(pp, 1.3), back(pp, 1.3)); ctx.translate(-W / 2, -y);
+    ctx.fillStyle = '#122019'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2, y - bh / 2, bw, bh, bh / 2); ctx.fill();
+    ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = WHITE; ctx.fillText(s, W / 2, y + 4);
+    ctx.restore();
+    if (pp >= 1) texts.push({ id: 'pill', text: s, x0: W / 2 - bw / 2, y0: y - bh / 2, x1: W / 2 + bw / 2, y1: y + bh / 2 });
+  }
+  // four marks snap into one row on one beat
+  const labels = ['Halal', 'ISO', 'GMP', 'FDA'], tw = 200, th = 96, gap = 22, total = 4 * tw + 3 * gap, y = H * .845;
+  labels.forEach((lab, i) => {
+    const xe = W / 2 + total / 2 - tw - i * (tw + gap), p = seg(t, T.badges - .2 + i * .02, T.badges);
+    if (p <= 0) return;
+    const q = back(p, 1.3), yy = lerp(y + 300, y, q) - th / 2;
+    ctx.save(); ctx.globalAlpha = clamp(p * 3);
+    ctx.fillStyle = '#121D18'; ctx.beginPath(); ctx.roundRect(xe, yy, tw, th, 22); ctx.fill();
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.stroke();
+    ctx.font = '700 46px Inter'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = WHITE;
+    ctx.fillText(lab, xe + tw / 2, yy + th / 2 + 2); ctx.restore();
+    if (t >= T.badges + .1) texts.push({ id: 'badge' + i, text: lab, x0: xe, y0: yy, x1: xe + tw, y1: yy + th });
+  });
+  if (b1) glint(b1.x0 + 40, H * .445 - 60, t, T.cta1 + .3, 70);
+}
+
+// ---------- transitions: UI expand from a point; the last one returns to frame 0 (seamless loop) ----------
+const hookFrame = () => sceneBundles(0);
 const CUTS = [
-  [T.offer, sceneRow, sceneOffer, [W / 2, H * .36]],
-  [T.chat, sceneOffer, sceneChat, [W / 2, H * .36]],
-  [T.badges, sceneChat, sceneBadges, [W / 2, H * .5]],
-  [T.cta, sceneBadges, sceneCta, [W / 2, H * .5]],
+  [T.offer, sceneBundles, sceneOffer, [W / 2, H * .4]],
+  [T.cta, sceneOffer, sceneCta, [W / 2, H * .4]],
+  [T.loop, sceneCta, hookFrame, [W / 2, H * .45]],
 ];
-const sceneAt = t => t < T.offer ? sceneRow : t < T.chat ? sceneOffer : t < T.badges ? sceneChat : t < T.cta ? sceneBadges : sceneCta;
+const sceneAt = t => t < T.offer ? sceneBundles : t < T.cta ? sceneOffer : t < T.loop ? sceneCta : hookFrame;
 
 window.render = t => {
   texts.length = 0;
   const cut = CUTS.find(([tc]) => t >= tc - .1 && t < tc + .12);
   if (!cut) { sceneAt(t)(t); vignette(); return; }
-  const [tc, A, B, [ox, oy]] = cut, p = eo(seg(t, tc - .1, tc + .12));   // ~80 % open on the cut frame
+  const [tc, A, B, [ox, oy]] = cut, p = eo(seg(t, tc - .1, tc + .12));
   A(Math.min(t, tc - .001)); vignette();
   const rw = lerp(8, W * 1.2, p), rh = lerp(8, H * 1.2, p), rr = 40 * (1 - p);
   const cx = lerp(ox, W / 2, p), cy = lerp(oy, H / 2, p);
@@ -379,13 +413,15 @@ window.render = t => {
   B(Math.max(t, tc)); vignette(); ctx.restore();
   ctx.strokeStyle = `rgba(216,178,94,${.8 * (1 - p)})`; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(cx - rw / 2, cy - rh / 2, rw, rh, rr); ctx.stroke();
-  texts.length = 0;   // mid-transition: nothing counts as readable
+  texts.length = 0;
 };
 window.TEXTS = t => { window.render(t); return texts.slice(); };
 
 await document.fonts.load('700 92px Kufi', 'هدية');
-await document.fonts.load('700 400px Inter', '25%');
-await loadPacks();
+await document.fonts.load('800 400px Inter', '25%');
+for (const n of Object.keys(SRC)) await loadPack(n);
+await loadImg('word', 'assets/logo-wordmark.png');
+layout();
 window.render(0);
 window.READY = true;
 </script></body></html>
