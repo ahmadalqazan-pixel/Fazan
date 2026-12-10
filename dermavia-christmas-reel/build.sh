@@ -14,5 +14,5 @@ sh core/render/mux.sh "$HERE/out/video.mp4" "$HERE/out/mix.wav" "$HERE/dermavia-
 ffmpeg -v error -y -i "$HERE/dermavia-christmas-reel.mp4" -f lavfi -i anullsrc=r=48000:cl=stereo \
   -map 0:v -map 1:a -c:v copy -c:a aac -b:a 128k -shortest -movflags +faststart "$HERE/dermavia-christmas-reel-silent.mp4"
 # cover: the CTA frame, all packs lit
-node core/render/still.mjs "$HERE" 24.2 --size 1080x1920 --out "$HERE/out" --prefix cover_
-ffmpeg -v error -y -i "$HERE/out/cover_24.2.jpg" "$HERE/cover.png"
+node core/render/still.mjs "$HERE" 18 --size 1080x1920 --out "$HERE/out" --prefix cover_
+ffmpeg -v error -y -i "$HERE/out/cover_18.jpg" "$HERE/cover.png"

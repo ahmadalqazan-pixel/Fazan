@@ -44,37 +44,14 @@ window.EV = [
 const SRC = {
   antiacne: [294, 158, 738, 972], rozex: [66, 5, 347, 456], darkspots: [404, 106, 1083, 1220],
   atovia: [451, 92, 760, 1046], hairshampoo: [70, 136, 733, 784], hairspray: [96, 43, 556, 680],
-  allskin: null,   // the client's photo: assets/allskin.png (alpha box found on load)
+  allskin: [251, 96, 707, 947],
 };
 const PH = 520;
 const IMG = {};
-function alphaBox(img) {
-  const c = new OffscreenCanvas(img.width, img.height), g = c.getContext('2d'); g.drawImage(img, 0, 0);
-  const d = g.getImageData(0, 0, img.width, img.height).data;
-  let x0 = img.width, y0 = img.height, x1 = 0, y1 = 0;
-  for (let y = 0; y < img.height; y++) for (let x = 0; x < img.width; x++) if (d[(y * img.width + x) * 4 + 3] > 8) {
-    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
-  }
-  return [x0, y0, x1 + 1, y1 + 1];
-}
-function placeholder() {   // shortcut: shown only until assets/allskin.png arrives; never in a delivered film
-  const w = Math.round(PH * 444 / 814), c = new OffscreenCanvas(w, PH), g = c.getContext('2d');
-  g.setLineDash([14, 10]); g.strokeStyle = GOLD; g.lineWidth = 4; g.strokeRect(4, 4, w - 8, PH - 8);
-  g.fillStyle = WHITE; g.font = '700 30px Inter'; g.textAlign = 'center';
-  g.fillText('All Skin Gel', w / 2, PH / 2 - 10); g.font = '600 22px Inter'; g.fillText('photo pending', w / 2, PH / 2 + 26);
-  return c;
-}
 async function loadPack(name) {
-  let img = new Image(); img.src = `assets/${name}.png`;
-  let box = SRC[name];
-  try { await img.decode(); } catch { img = null; }
-  let im;
-  if (!img) im = placeholder();
-  else {
-    box = box || alphaBox(img);
-    const [x0, y0, x1, y1] = box, w = Math.round((x1 - x0) * PH / (y1 - y0));
-    im = new OffscreenCanvas(w, PH); im.getContext('2d').drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, w, PH);
-  }
+  const img = new Image(); img.src = `assets/${name}.png`; await img.decode();   // a missing pack fails the render
+  const [x0, y0, x1, y1] = SRC[name], w0 = Math.round((x1 - x0) * PH / (y1 - y0));
+  const im = new OffscreenCanvas(w0, PH); im.getContext('2d').drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, w0, PH);
   const w = im.width, rf = new OffscreenCanvas(w, PH), r = rf.getContext('2d');
   r.translate(0, PH); r.scale(1, -1); r.drawImage(im, 0, 0); r.setTransform(1, 0, 0, 1, 0, 0);
   r.globalCompositeOperation = 'destination-in';

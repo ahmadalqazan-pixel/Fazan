@@ -91,3 +91,13 @@ Music ducks ~8 dB under VO windows, foley ~4 dB. Loudness -14 LUFS.
 ## 10. As built (timings moved to the beat grid and to reading time)
 
 0–3.65 hook · 3.0–6.5 reveal (line from 3.45) · 6.0–8.4 bundle 1 · 8.4–10.8 bundle 2 · 10.3–10.7 freeze (music to zero) · 10.8–16.2 25 % (locks on the beat at 11.4) · 16.2–19.6 pharmacist chat · 19.6–21.75 badges (land on the downbeat at 19.8) · 21.75–25.6 CTA · 25.6–26.1 loop outro.
+
+## 11. Revision 2 (client notes, December): 20 s loop, four bundles, client prices
+
+120 bpm, bar = 2 s, 10 bars. The music grid is offset +0.1 s so the 25 % hit is a downbeat.
+
+0–2 hook: both lines whole from frame 0 at 80 % width over blurred packs · 2–4 light reveal, "هدية تهتم بيها كل يوم" · 4 / 6 / 8 / 10 bundles (الحبوب, الشعر, البقع, الشتاء): name, struck "كان", gold "صار", camera whips between them, packs never move · 12–14 "25%" lands in one hit (quarter-second breath before it), خصم, free delivery on 2+ · 14–19.6 CTA: logo, all seven packs, «كرسمس» in Direct, WhatsApp, end date, pharmacist pill, Halal/ISO/GMP/FDA · 19.6–20 expands back to frame 0.
+
+Prices are exactly the client's list; روزكس بروحه is not shown. Christmas layer: gold bokeh (twinkle periods divide 20 s), red satin ribbon, gold four-point glints.
+
+Measured: -14.7 LUFS, true peak -1.7 dBTP; loop seam 0.27/255 mean pixel difference; earshot: all 36 cues have a sound within 100 ms, median 2 ms. Known limit: each bundle's price is on screen about 1.2 s (readcheck wants about 2.3 s), and the delivery line 0.8 s. The loop and the caption carry them; a longer film is the fix.
