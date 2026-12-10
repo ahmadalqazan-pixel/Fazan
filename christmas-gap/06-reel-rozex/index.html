@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>روزكس اللي تعرفه… بخصم 25%</title>
+<style>
+@font-face{font-family:Kufi;src:url(../fonts/NotoKufiArabic.ttf);font-weight:100 900}
+@font-face{font-family:Jost;src:url(../fonts/Jost.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Kufi,sans-serif}
+#bokeh{position:absolute;inset:0;background:
+  radial-gradient(circle at 12% 9%,#C9A24A55 0 22px,#0000 60px),radial-gradient(circle at 88% 18%,#C9A24A40 0 30px,#0000 80px),
+  radial-gradient(circle at 8% 86%,#C9A24A40 0 34px,#0000 90px),radial-gradient(circle at 92% 92%,#C9A24A55 0 20px,#0000 60px)}
+.abs{position:absolute;left:0;top:0}
+.w{font:900 210px/1.3 Kufi;white-space:nowrap;text-align:center}
+.h{font:900 110px/1.35 Kufi;white-space:nowrap;text-align:center}
+.h2{font:800 78px/1.45 Kufi;white-space:nowrap;text-align:center}
+.s{font:700 56px/1.5 Kufi;white-space:nowrap;text-align:center}
+.tag{font:700 46px/1 Kufi;white-space:nowrap;padding:16px 30px;border-radius:40px;border:4px solid currentColor}
+.big31{font:700 640px/0.85 Jost;letter-spacing:-20px;direction:ltr}
+.old{font:600 110px/1.2 Jost;direction:ltr;white-space:nowrap}
+.new{font:800 200px/1.1 Jost;direction:ltr;white-space:nowrap}
+.new small{font:800 70px Kufi}
+.strike{width:460px;height:16px;background:#E0303B;border-radius:8px}
+.pack{display:block;filter:drop-shadow(0 22px 18px #0004)}
+.chip{font:800 52px/1.4 Kufi;white-space:nowrap;background:#1B2F54;color:#fff;padding:10px 30px;border-radius:18px}
+.disc{width:210px;height:210px;border-radius:50%;background:#B3202A;color:#fff;display:flex;align-items:center;justify-content:center;font:800 64px/1 Jost;direction:ltr;box-shadow:0 0 0 8px #C9A24A}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.kw{background:#B3202A;color:#fff;padding:0 22px;border-radius:14px}
+</style>
+</head>
+<body>
+<div id="stage"><div id="bokeh"></div><div id="layer"></div></div>
+<script>
+// Text Flash Cuts at 128 bpm: hard cuts on the beat, solid backgrounds, one big idea per frame. render(t) is pure in t.
+const FPS = 30, DUR = 22, B = 60 / 128;
+const NAVY = '#1B2F54', OFF = '#F7F3EC', RED = '#B3202A', GREEN = '#66AB57', GOLD = '#E8C468';
+const L = document.getElementById('layer'), S = document.getElementById('stage'), BK = document.getElementById('bokeh');
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lin = (t, t0, d) => clamp((t - t0) / d);
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const mk = (html, z = 1) => { const d = document.createElement('div'); d.className = 'abs'; d.style.zIndex = z; d.innerHTML = html; L.appendChild(d); return d; };
+function put(el, { x = 540, y, s = 1, r = 0, o = 1, ax = .5, ay = .5, color }) {
+  if (o <= .001 || s <= .001) { el.style.display = 'none'; return; }
+  el.style.display = 'block'; if (color) el.style.color = color;
+  const w = el.offsetWidth, h = el.offsetHeight; if (w * s > 960) s = 960 / w;
+  el.style.transform = `translate(${x - w * ax}px,${y - h * ay}px) rotate(${r}deg) scale(${s})`; el.style.transformOrigin = `${ax * 100}% ${ay * 100}%`;
+  el.style.opacity = o;
+}
+const pop = (t, t0) => 1.14 - .14 * easeOut(lin(t, t0, .14)); // punch-in on every cut
+
+// scene starts, in beats
+const C = { price: 5, strike: 6, cash: 7, lhd: 11, n31: 12, shahr: 14, bas: 15, a1: 16, a2: 18, a3: 20, a4: 22, packs: 24,
+            sub: 27, msa: 29, pr1: 32, pr2: 34, tease: 36, cta: 40 };
+const at = k => C[k] * B;
+
+const EVENTS = [];
+for (let b = 0; b * B < DUR - .5; b++) EVENTS.push({ t: b * B, k: b % 2 ? 'hat' : 'kick' });
+for (const k of ['price', 'lhd', 'n31', 'shahr', 'bas', 'a1', 'a2', 'a3', 'a4', 'packs', 'sub', 'msa', 'pr1', 'pr2', 'tease', 'cta']) EVENTS.push({ t: at(k), k: 'cut' });
+EVENTS.push({ t: at('strike'), k: 'stamp' }, { t: at('cash'), k: 'cash' }, { t: at('pr2') + .1, k: 'whoosh' }, { t: at('cta') + 1.2, k: 'bell' }, { t: 21.0, k: 'end' });
+
+const SUN = '<svg width="200" height="200" viewBox="-50 -50 100 100"><circle r="20" fill="#E8C468"/>' +
+  [...Array(8)].map((_, i) => `<rect x="-3" y="-44" width="6" height="14" rx="3" fill="#E8C468" transform="rotate(${i * 45})"/>`).join('') + '</svg>';
+const MOON = '<svg width="200" height="200" viewBox="-50 -50 100 100"><circle r="32" fill="#F7F3EC"/><circle cx="16" cy="-12" r="28" fill="#1B2F54"/></svg>';
+const TRUCK = '<svg width="300" height="170" viewBox="0 0 300 170"><rect x="0" y="20" width="190" height="110" rx="10" fill="#1B2F54"/><path d="M190 55h60l40 40v35H190z" fill="#B3202A"/><rect x="205" y="65" width="40" height="28" rx="4" fill="#F7F3EC"/><circle cx="55" cy="140" r="24" fill="#222"/><circle cx="235" cy="140" r="24" fill="#222"/><circle cx="55" cy="140" r="9" fill="#ccc"/><circle cx="235" cy="140" r="9" fill="#ccc"/></svg>';
+
+const E = {
+  hook: mk('<div class="w" style="font-size:230px;line-height:1.1">روزكس</div>', 5),
+  hook2: mk('<div class="h">اللي تعرفه…</div>', 5),
+  pack: mk('<img class="pack" style="height:600px" src="../assets/packs/rozex-plus.png">', 3),
+  old: mk('<div class="old">32,000</div>', 4),
+  strike: mk('<div class="strike"></div>', 5),
+  disc25: mk('<div class="h" style="font-size:150px">بخصم <span class="ltr">25%</span></div>', 5),
+  newp: mk('<div class="new">24,000 <small>د.ع</small></div>', 5),
+  lhd: mk('<div class="w">لحد</div>', 5), n31: mk('<div class="big31">31</div>', 5),
+  shahr: mk('<div class="w">الشهر</div>', 5), bas: mk('<div class="w">بس</div>', 5),
+  qTag: mk('<div class="tag">شنو بيه؟</div>', 6),
+  a1: mk('<div class="w" style="font-size:170px">أزيليك أسيد</div>', 5), a2: mk('<div class="w">تي تري</div>', 5),
+  a3: mk('<div class="w">سلفر</div>', 5), a4: mk('<div class="w" style="font-size:170px">هيالورونيك</div>', 5),
+  chips: ['أزيليك أسيد', 'تي تري', 'سلفر', 'هيالورونيك'].map(n => mk(`<div class="chip">${n}</div>`, 6)),
+  useTag: mk('<div class="tag">شلون تستعمله؟</div>', 6),
+  sun: mk(SUN, 4), moon: mk(MOON, 4),
+  sabah: mk('<div class="w">صبح</div>', 5), msa: mk('<div class="w">ومسا</div>', 5),
+  pr1: mk('<div class="h">وياه منتج ثاني؟</div>', 5),
+  pr2: mk('<div class="h" style="font-size:130px">التوصيل ببلاش</div>', 5),
+  pr2s: mk('<div class="s">لكل المحافظات · يوصل خلال يوم</div>', 5),
+  truck: mk(TRUCK, 4),
+  tease1: mk('<div class="s">باچر:</div>', 5),
+  tease2: mk('<div class="h2" style="font-size:92px">شلون تطلب<br>بـ<span class="ltr">3</span> خطوات</div>', 5),
+  tease3: mk('<div class="tag">تابعنا</div>', 5),
+  cta1: mk('<div class="h2" style="font-size:76px">دز كلمة <span class="kw">كرسمس</span> بالدايركت</div>', 5),
+  cta2: mk('<div class="s" style="font-weight:800">العرض لحد 31 كانون الأول</div>', 5),
+  cta3: mk('<div class="s" style="font-weight:600">أو واتساب <span class="ltr">07741050454</span></div>', 5),
+  ctaPack: mk('<img class="pack" style="height:440px" src="../assets/packs/rozex-plus.png">', 3),
+  ctaOld: mk('<div class="old" style="font-size:70px;opacity:.55">32,000</div>', 4),
+  ctaStrike: mk('<div class="strike" style="width:280px;height:10px"></div>', 5),
+  ctaNew: mk('<div class="new" style="font-size:120px">24,000 <small style="font-size:44px">د.ع</small></div>', 5),
+  disc: mk('<div class="disc">-25%</div>', 6),
+  logo: mk('<img src="../assets/logo-lockup-navy.png" style="width:300px;display:block">', 3),
+};
+
+function bg(c, bokeh = false) { S.style.background = c; BK.style.display = bokeh ? 'block' : 'none'; }
+
+function render(t) {
+  for (const c of L.children) c.style.display = 'none';
+  const b = t / B;
+  if (b < C.price) { // HOOK: full on the first frame
+    bg(OFF, true);
+    put(E.hook, { y: 380, color: NAVY }); put(E.hook2, { y: 590, color: NAVY });
+    put(E.pack, { y: 1060, s: .9 + .02 * Math.sin(t * 2) });
+    put(E.old, { y: 1460, color: NAVY });
+  } else if (b < C.lhd) { // price drop
+    bg(NAVY, true);
+    const s0 = at('price');
+    put(E.disc25, { y: 420, s: pop(t, s0), color: '#fff' });
+    put(E.pack, { x: 540, y: 880, s: .62 });
+    put(E.old, { y: 1200, color: '#ffffff99' });
+    if (t >= at('strike')) { const k = easeOut(lin(t, at('strike'), .15)); put(E.strike, { y: 1200, r: -8, s: k }); }
+    if (t >= at('cash')) put(E.newp, { y: 1420, s: pop(t, at('cash')) * 1.0, color: GOLD });
+  } else if (b < C.a1) { // لحد 31 الشهر بس
+    const [k, el, c, fg] = b < C.n31 ? ['lhd', E.lhd, RED, '#fff'] : b < C.shahr ? ['n31', E.n31, OFF, RED] : b < C.bas ? ['shahr', E.shahr, NAVY, '#fff'] : ['bas', E.bas, RED, '#fff'];
+    bg(c);
+    put(el, { y: 900, s: pop(t, at(k)), color: fg });
+  } else if (b < C.packs) { // point 1: actives flash
+    const [k, el, c, fg] = b < C.a2 ? ['a1', E.a1, NAVY, '#fff'] : b < C.a3 ? ['a2', E.a2, GREEN, '#fff'] : b < C.a4 ? ['a3', E.a3, OFF, NAVY] : ['a4', E.a4, RED, '#fff'];
+    bg(c);
+    put(E.qTag, { y: 520, color: fg });
+    put(el, { y: 900, s: pop(t, at(k)), color: fg });
+  } else if (b < C.sub) { // pack + the four names around it
+    bg(OFF, true);
+    put(E.qTag, { y: 330, color: NAVY });
+    put(E.pack, { y: 930, s: pop(t, at('packs')) * .82 });
+    const pos = [[300, 560], [790, 720], [280, 1180], [790, 1330]];
+    E.chips.forEach((c, i) => { const k = easeOut(lin(t, at('packs') + i * .12, .18)); put(c, { x: pos[i][0], y: pos[i][1], s: k, r: i % 2 ? 3 : -3 }); });
+  } else if (b < C.pr1) { // point 2: morning and evening
+    bg(NAVY, true);
+    put(E.useTag, { y: 420, color: '#fff' });
+    put(E.sun, { x: 290, y: 800, s: pop(t, at('sub')), r: t * 20 });
+    put(E.sabah, { x: 680, y: 800, s: pop(t, at('sub')), color: '#fff' });
+    if (b >= C.msa) { put(E.moon, { x: 290, y: 1200, s: pop(t, at('msa')) }); put(E.msa, { x: 680, y: 1200, s: pop(t, at('msa')), color: '#fff' }); }
+  } else if (b < C.tease) { // promise: free delivery with 2+
+    bg(OFF, true);
+    if (b < C.pr2) put(E.pr1, { y: 900, s: pop(t, at('pr1')), color: NAVY });
+    else {
+      put(E.pr1, { y: 560, s: .7, color: NAVY });
+      put(E.pr2, { y: 820, s: pop(t, at('pr2')), color: RED });
+      put(E.pr2s, { y: 1000, color: NAVY, o: lin(t, at('pr2') + .2, .2) });
+      const k = lin(t, at('pr2'), .9);
+      put(E.truck, { x: 1300 - easeOut(k) * 760, y: 1300, s: 1.5 });
+    }
+  } else if (b < C.cta) { // series tease
+    bg(NAVY, true);
+    put(E.tease1, { y: 640, color: GOLD });
+    put(E.tease2, { y: 880, s: pop(t, at('tease')), color: '#fff' });
+    put(E.tease3, { y: 1160, color: '#fff', o: lin(t, at('tease') + .4, .2) });
+  } else { // CTA
+    bg(OFF, true);
+    const t0 = at('cta');
+    put(E.cta1, { y: 360, s: pop(t, t0), color: NAVY });
+    put(E.cta2, { y: 490, color: NAVY, o: lin(t, t0 + .25, .2) });
+    put(E.cta3, { y: 580, color: NAVY, o: lin(t, t0 + .45, .2) });
+    put(E.ctaPack, { x: 760, y: 1440, ay: 1, s: easeOut(lin(t, t0 + .1, .3)) });
+    put(E.ctaOld, { x: 330, y: 900, color: NAVY, o: lin(t, t0 + .3, .2) });
+    put(E.ctaStrike, { x: 330, y: 900, r: -8, o: lin(t, t0 + .3, .2) });
+    put(E.ctaNew, { x: 330, y: 1040, color: RED, o: lin(t, t0 + .4, .2) });
+    put(E.disc, { x: 330, y: 1300, r: -10, s: easeOut(lin(t, t0 + 1.2, .2)) });
+    put(E.logo, { y: 1520, o: lin(t, t0 + .8, .3) });
+  }
+}
+window.render = render; window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS;
+render(0);
+</script>
+</body>
+</html>
