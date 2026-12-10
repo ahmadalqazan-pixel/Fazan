@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Kufi;src:url(fonts/NotoKufiArabic.ttf) format("truetype");font-weight:100 900}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c"></canvas>
+<script type="module">
+import { clamp, lerp, seg, ss, eio, eo, back, track } from '/core/lib.js';
+
+const W = innerWidth, H = innerHeight;
+const cv = document.getElementById('c'); cv.width = W; cv.height = H;
+const ctx = cv.getContext('2d');
+const L = new OffscreenCanvas(W, H), lx = L.getContext('2d');   // pack layer (lit by the light band)
+
+// palette (TREATMENT §0)
+const STAGE = '#050B08', WHITE = '#F2EFE6', GREY = '#9DA59F', GOLD = '#D8B25E', RED = '#A3222B';
+
+// ---------- packs: real photos, cropped to their alpha box, one height, one baseline ----------
+// right → left in world x (the row reads RTL)
+const PACKS = [
+  ['antiacne',    [294, 158, 738, 972]],
+  ['rozex',       [66, 5, 347, 456]],
+  ['darkspots',   [404, 106, 1083, 1220]],
+  ['atovia',      [451, 92, 760, 1046]],
+  ['hairshampoo', [70, 136, 733, 784]],
+  ['hairspray',   [96, 43, 556, 680]],
+];
+const PH = 520, GAP = 64;               // pack height and gap in world px (camera zoom 1)
+const packs = [];
+async function loadPacks() {
+  let x = 0;
+  for (const [name, [x0, y0, x1, y1]] of PACKS) {
+    const img = new Image(); img.src = `assets/${name}.png`; await img.decode();
+    const w = Math.round((x1 - x0) * PH / (y1 - y0));
+    const im = new OffscreenCanvas(w, PH); im.getContext('2d').drawImage(img, x0, y0, x1 - x0, y1 - y0, 0, 0, w, PH);
+    // floor reflection: flipped, faded
+    const rf = new OffscreenCanvas(w, PH), r = rf.getContext('2d');
+    r.translate(0, PH); r.scale(1, -1); r.drawImage(im, 0, 0); r.setTransform(1, 0, 0, 1, 0, 0);
+    r.globalCompositeOperation = 'destination-in';
+    const g = r.createLinearGradient(0, 0, 0, PH * .4); g.addColorStop(0, 'rgba(0,0,0,.26)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    r.fillStyle = g; r.fillRect(0, 0, w, PH);
+    packs.push({ name, im, rf, w, x: -x - w });   // world x of its left edge (row grows leftwards)
+    x += w + GAP;
+  }
+  const rowW = x - GAP; for (const p of packs) p.x += rowW / 2;   // row centred on world 0
+}
+
+// ---------- camera: one world → screen function ----------
+const BASE = 0.60;   // baseline height on screen (fraction of H)
+let cam = { x: 0, z: 1 };
+const sx = wx => (wx - cam.x) * cam.z + W / 2;
+const sy = wy => (wy) * cam.z + H * BASE;
+
+// ---------- timeline ----------
+const T = {
+  hook1: [0.30, 0.60, 0.90],          // هدية الكرسمس هالسنة…
+  hook2: [1.40, 1.65, 1.90, 2.15],    // لا ورد ولا عطر
+  breath: 2.70, turn: 3.00, hookGone: 3.45,
+  light: [3.00, 4.30],                // light band crosses the row (world right → left)
+  line2: 4.30,                        // هدية تهتم بيها كل يوم
+  end: 6.0,
+};
+window.DUR = T.end;
+window.EV = [
+  ...T.hook1.map((t, i) => ({ t, type: 'tick', i })),
+  ...T.hook2.map((t, i) => ({ t, type: 'tickRed', i })),
+  { t: T.breath, type: 'breath' },
+  { t: T.turn, type: 'shimmer' }, { t: T.turn, type: 'whoosh' },
+  { t: 4.55, type: 'whooshSoft' },
+  { t: T.line2, type: 'click' },
+  { t: T.turn, type: 'music', bpm: 100 },
+];
+
+const xRight = () => packs[0].x + packs[0].w, xLeft = () => packs[packs.length - 1].x;
+let camTrack;
+function camAt(t) {
+  if (!camTrack) {
+    const r = xRight(), l = xLeft();
+    camTrack = track([
+      [0, [r - 260, 1.08]], [3.0, [r - 260, 1.08]],
+      [4.5, [lerp(r, l, .55), 0.92]],
+      [5.7, [(r + l) / 2, 0.45]], [6.0, [(r + l) / 2, 0.445]],
+    ]);
+  }
+  const [x, z] = camTrack(t); return { x, z };
+}
+
+// ---------- stage ----------
+function stage(t) {
+  ctx.fillStyle = STAGE; ctx.fillRect(0, 0, W, H);
+  let g = ctx.createRadialGradient(W * .5, H * .22, 0, W * .5, H * .22, H * .7);
+  g.addColorStop(0, 'rgba(34,74,54,.42)'); g.addColorStop(1, 'rgba(34,74,54,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  g = ctx.createRadialGradient(W * .78, H * .92, 0, W * .78, H * .92, H * .55);   // warm deep-red stage glow
+  g.addColorStop(0, 'rgba(142,27,35,.16)'); g.addColorStop(1, 'rgba(142,27,35,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // hairline grid in world space (the camera moves it, nothing else)
+  const a = seg(t, 0, .4), step = 48 * cam.z;
+  const ox = ((W / 2 - cam.x * cam.z) % (step * 4) + step * 4) % (step * 4), oy = (H * BASE) % (step * 4);
+  ctx.lineWidth = 1;
+  for (let i = -4; i * step < W + step * 4; i++) {
+    const x = Math.round(ox + i * step) + .5;
+    ctx.strokeStyle = `rgba(255,255,255,${(i % 4 === 0 ? .06 : .03) * a})`;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let j = -4; j * step < H + step * 4; j++) {
+    const y = Math.round(oy + j * step) + .5;
+    ctx.strokeStyle = `rgba(255,255,255,${(j % 4 === 0 ? .06 : .03) * a})`;
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  // glossy floor: darker below the baseline, a faint horizon line
+  const by = sy(0);
+  ctx.globalAlpha = .3 + .7 * ss(seg(t, 2.9, 3.5));   // the floor arrives with the light
+  g = ctx.createLinearGradient(0, by, 0, H); g.addColorStop(0, 'rgba(2,6,4,.55)'); g.addColorStop(1, 'rgba(2,6,4,.92)');
+  ctx.fillStyle = g; ctx.fillRect(0, by, W, H - by);
+  g = ctx.createLinearGradient(0, 0, W, 0);
+  g.addColorStop(0, 'rgba(216,178,94,0)'); g.addColorStop(.5, 'rgba(216,178,94,.14)'); g.addColorStop(1, 'rgba(216,178,94,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, by, W, 1);
+  ctx.globalAlpha = 1;
+}
+function vignette() {
+  const g = ctx.createRadialGradient(W / 2, H * .45, H * .25, W / 2, H * .45, H * .75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+// ---------- packs + light reveal ----------
+function drawPacks(t) {
+  if (t < T.light[0] - .05) return;
+  lx.clearRect(0, 0, W, H);
+  const z = cam.z, by = sy(0);
+  for (const p of packs) {
+    const x = sx(p.x), w = p.w * z, h = PH * z;
+    if (x > W || x + w < 0) continue;
+    // soft contact shadow
+    const g = lx.createRadialGradient(x + w / 2, by, 0, x + w / 2, by, w * .62);
+    g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    lx.save(); lx.translate(x + w / 2, by); lx.scale(1, .09); lx.translate(-(x + w / 2), -by);
+    lx.fillStyle = g; lx.fillRect(x - w, by - w, w * 3, w * 2); lx.restore();
+    lx.drawImage(p.rf, x, by + 2 * z, w, h);
+    lx.drawImage(p.im, x, by - h, w, h);
+  }
+  // the light: world x of the band front, moving right → left; only pixels it has passed are lit
+  const k = eio(seg(t, T.light[0], T.light[1]));
+  const front = sx(lerp(xRight() + 500, xLeft() - 500, k)), soft = 220 * z;
+  lx.globalCompositeOperation = 'source-atop';
+  let g = lx.createLinearGradient(front - soft, 0, front + soft * .4, 0);
+  g.addColorStop(0, 'rgba(5,11,8,.95)'); g.addColorStop(1, 'rgba(5,11,8,0)');
+  lx.fillStyle = g; lx.fillRect(Math.min(0, front - soft), 0, Math.max(0, front + soft * .4 - Math.min(0, front - soft)), H);
+  if (k < 1) {   // soft warm glint at the front, ≤ 20 %
+    g = lx.createLinearGradient(front - soft * .2, 0, front + soft * 1.4, 0);
+    g.addColorStop(0, 'rgba(255,226,160,0)'); g.addColorStop(.25, 'rgba(255,226,160,.18)'); g.addColorStop(1, 'rgba(255,226,160,0)');
+    lx.fillStyle = g; lx.fillRect(0, 0, W, H);   // still source-atop: only on the packs
+  }
+  lx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(L, 0, 0);
+  // the light's own glow on the stage
+  if (k > 0 && k < 1) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    g = ctx.createRadialGradient(front, by - PH * z * .5, 0, front, by - PH * z * .5, 520);
+    g.addColorStop(0, 'rgba(216,178,94,.10)'); g.addColorStop(1, 'rgba(216,178,94,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  }
+}
+
+// ---------- type: RTL, word by word ----------
+const texts = [];
+function wordsLine(words, times, y, size, color, t, id, gone) {
+  ctx.save();
+  ctx.font = `700 ${size}px Kufi`; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  // spaces break Arabic joining, so each word is shaped alone and laid right → left
+  const ww = words.map(w => ctx.measureText(w).width), sp = size * .28;
+  const full = words.join(' '), tw = ww.reduce((a, b) => a + b, 0) + sp * (words.length - 1), xr = W / 2 + tw / 2;
+  let x = xr;
+  words.forEach((w, i) => {
+    const p = seg(t, times[i], times[i] + .24);
+    if (p > 0) {
+      ctx.globalAlpha = clamp(p * 2.5) * gone;
+      ctx.fillStyle = color;
+      ctx.fillText(w, x, y + (1 - back(p, 1.3)) * 26);
+    }
+    x -= ww[i] + sp;
+  });
+  ctx.restore();
+  if (t >= times[times.length - 1] + .24 && gone > .99)
+    texts.push({ id, text: full, x0: W / 2 - tw / 2, y0: y - size * .7, x1: W / 2 + tw / 2, y1: y + size * .7 });
+}
+function hook(t) {
+  if (t > T.hookGone) return;
+  // exit: the lines squash into a gold hairline that retracts to a point
+  const e = seg(t, T.turn, T.turn + .3), sq = 1 - eo(e);
+  const push = 1 + .04 * ss(seg(t, 0, T.turn));
+  const cy = H * .42;
+  ctx.save(); ctx.translate(W / 2, cy); ctx.scale(push, push * Math.max(sq, .001)); ctx.translate(-W / 2, -cy);
+  wordsLine(['هدية', 'الكرسمس', 'هالسنة…'], T.hook1, cy - 72, 74, WHITE, t, 'hook1', sq);
+  wordsLine(['لا', 'ورد', 'ولا', 'عطر'], T.hook2, cy + 62, 96, RED, t, 'hook2', sq);
+  ctx.restore();
+  if (e > 0) {
+    const lw = 760 * (1 - eio(seg(t, T.turn + .2, T.hookGone)));
+    ctx.fillStyle = GOLD; ctx.globalAlpha = .9; ctx.fillRect(W / 2 - lw / 2, cy - 1, lw, 2); ctx.globalAlpha = 1;
+  }
+}
+function line2(t) {
+  const p = seg(t, T.line2, T.line2 + .28);
+  if (p <= 0) return;
+  const y = H * .36 + (1 - back(p, 1.3)) * 30;
+  ctx.save();
+  ctx.globalAlpha = clamp(p * 2);
+  ctx.font = '700 76px Kufi'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const s = 'هدية تهتم بيها كل يوم', tw = ctx.measureText(s).width;
+  ctx.fillStyle = WHITE; ctx.fillText(s, W / 2, y);
+  // gold hairline under the line, grows from the right (RTL)
+  const lw = (tw + 40) * eo(seg(t, T.line2 + .15, T.line2 + .6));
+  ctx.fillStyle = GOLD; ctx.fillRect(W / 2 + (tw + 40) / 2 - lw, y + 70, lw, 2);
+  ctx.restore();
+  if (p >= 1) texts.push({ id: 'line2', text: s, x0: W / 2 - tw / 2, y0: y - 55, x1: W / 2 + tw / 2, y1: y + 55 });
+}
+
+window.render = t => {
+  texts.length = 0;
+  cam = camAt(t);
+  stage(t);
+  drawPacks(t);
+  hook(t);
+  line2(t);
+  vignette();
+};
+window.TEXTS = t => { window.render(t); return texts.slice(); };
+
+await document.fonts.load('700 92px Kufi', 'هدية');
+await loadPacks();
+window.render(0);
+window.READY = true;
+</script></body></html>
