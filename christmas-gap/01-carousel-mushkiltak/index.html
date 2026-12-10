@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>مشكلتك ← باقتك · كاروسيل الكرسمس</title>
+<style>
+@font-face{font-family:Kufi;src:url(../fonts/NotoKufiArabic.ttf);font-weight:100 900}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.ttf);font-weight:700}
+@font-face{font-family:Jost;src:url(../fonts/Jost.ttf);font-weight:100 900}
+:root{--desk:#F7F3EC;--navy:#1B2F54;--green:#66AB57;--red:#B3202A;--gold:#C9A24A;--hl:#FFE45C;--paper:#FFFDF7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc;font-family:Kufi,sans-serif;color:var(--navy)}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--desk);margin:0 auto 40px}
+/* desk grain */
+.slide::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#fff8 0,#0000 60%),radial-gradient(ellipse at 80% 100%,#d9cfc0 0,#0000 55%)}
+/* the notebook page */
+.page{position:absolute;inset:56px 56px 56px 56px;background:var(--paper);border-radius:6px;
+  box-shadow:0 2px 3px #0001,0 18px 40px -10px #6b5a3e40;transform:rotate(-.8deg);
+  background-image:repeating-linear-gradient(to bottom,#0000 0 63px,#9fb6d655 63px 65px);background-position:0 118px}
+.page::after{content:"";position:absolute;top:0;bottom:0;right:84px;width:2px;background:#e9a3ad}
+.dark .page{background-color:#18294A;background-image:repeating-linear-gradient(to bottom,#0000 0 63px,#ffffff14 63px 65px);color:#F7F3EC}
+.dark .page::after{background:#ffffff30}
+.dark{background:#0f1a30}.dark::before{background:radial-gradient(ellipse at 30% 20%,#ffffff10 0,#0000 60%)}
+.in{position:absolute;inset:44px 118px 34px 40px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hand{font-family:Ruqaa;font-weight:700;line-height:1.25}
+.hl{position:relative;display:inline-block;padding:0 14px;z-index:0}
+.hl::before{content:"";position:absolute;z-index:-1;left:-6px;right:-10px;top:42%;bottom:2%;background:var(--hl);opacity:.85;
+  border-radius:40% 12% 35% 10%/30% 60% 20% 70%;transform:rotate(-1.5deg) skewX(-6deg)}
+.dark .hl::before{opacity:.95;top:12%}.dark .hl{color:var(--navy)}
+.head{font-size:104px;margin-top:20px}
+.arrow{font-size:54px;margin:-6px 0 -14px;color:var(--red);font-family:Kufi;font-weight:700}
+.bundle{font-size:66px;font-weight:800;letter-spacing:0}
+/* packs */
+.packs{display:flex;gap:46px;align-items:flex-end;justify-content:center;height:400px;margin:22px 0 8px;direction:ltr}
+.pk{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pk img{max-height:340px;max-width:300px;display:block;filter:drop-shadow(0 14px 14px #0003)}
+.pk .tape{position:absolute;top:-14px;width:120px;height:38px;background:#f3e7c9b0;transform:rotate(-6deg);z-index:2;box-shadow:0 1px 2px #0001}
+.pk:nth-child(2) .tape{transform:rotate(7deg)}
+.pk .lbl{font-family:Jost;font-weight:600;font-size:26px;letter-spacing:.5px}
+.ph{width:240px;height:330px;border:5px dashed var(--red);border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-family:Jost;font-weight:600;font-size:28px;color:var(--red);padding:16px;background:#fff6}
+.plus{font-size:80px;font-weight:300;align-self:center;margin-bottom:60px}
+.acts{font-size:33px;font-weight:600;line-height:1.6;margin-top:10px}
+.acts b{font-weight:800}
+.use{font-family:Ruqaa;font-size:42px;margin-top:10px;color:#2d4a7a}
+.dark .use{color:#cfe0ff}
+.price{margin-top:18px;display:flex;align-items:baseline;gap:30px;justify-content:center}
+.old{font-size:46px;font-weight:600;opacity:.6;position:relative}
+.old::after{content:"";position:absolute;left:-8px;right:-8px;top:55%;height:6px;background:var(--red);transform:rotate(-8deg);border-radius:3px}
+.new{font-size:84px;font-weight:900;line-height:1.3}
+.new small{font-size:44px;font-weight:700}
+.note{font-size:28px;font-weight:600;margin-top:4px;opacity:.85}
+.flogo{margin-top:auto;width:210px}
+/* christmas: red ribbon + gold sparkle */
+.ribbon{position:absolute;top:58px;left:-78px;width:340px;transform:rotate(-38deg);background:var(--red);color:#fff;
+  text-align:center;font:800 40px/1.6 Kufi;z-index:5;box-shadow:0 6px 12px #0003;direction:ltr}
+.ribbon::before,.ribbon::after{content:"";position:absolute;left:0;right:0;height:4px;background:var(--gold);opacity:.8}
+.ribbon::before{top:6px}.ribbon::after{bottom:6px}
+.spark{position:absolute;width:46px;height:46px;z-index:5}
+.logo{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);width:300px;z-index:3}
+.logo.big{width:440px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.swipe{position:absolute;bottom:90px;left:110px;font-family:Ruqaa;font-size:44px;color:#2d4a7a;z-index:3}
+ul.list{list-style:none;margin-top:70px;font-family:Ruqaa;font-size:80px;line-height:1.6;text-align:right}
+ul.list li::before{content:"";display:inline-block;width:40px;height:40px;border:4px solid var(--navy);border-radius:6px;margin-left:24px;vertical-align:-4px}
+.cta{margin-top:auto;margin-bottom:24px;background:var(--navy);color:#F7F3EC;border-radius:24px;padding:30px 34px;width:100%;transform:rotate(.6deg)}
+.cta .k{font-size:50px;font-weight:800;line-height:1.5}
+.cta .k .w{color:var(--navy);background:var(--hl);padding:0 14px;border-radius:10px}
+.cta .d{font-size:36px;font-weight:600;margin-top:8px}
+.cta .wa{font-size:36px;font-weight:600;margin-top:10px;opacity:.9}
+</style>
+</head>
+<body>
+<!-- sparkle used on every slide -->
+<svg width="0" height="0" style="position:absolute"><defs><symbol id="sp" viewBox="0 0 40 40"><path d="M20 0C22 14 26 18 40 20C26 22 22 26 20 40C18 26 14 22 0 20C14 18 18 14 20 0Z" fill="#C9A24A"/></symbol></defs></svg>
+
+<!-- 1 · cover -->
+<section class="slide" id="s1">
+  <div class="ribbon">-25%</div>
+  <svg class="spark" style="top:150px;right:110px"><use href="#sp"/></svg>
+  <div class="page"><div class="in">
+    <div class="hand head" style="font-size:132px;margin-top:70px">ما تعرف شتاخذ؟</div>
+    <div style="font-size:58px;font-weight:700;margin-top:30px">لكّه <span class="hl hand" style="font-size:78px">مشكلتك</span> بهاي الورقة</div>
+    <ul class="list">
+      <li>حبوب ودهون</li><li>بقع وتصبغات</li><li>جفاف الشتا</li><li>تساقط الشعر</li>
+    </ul>
+  </div></div>
+  <div class="swipe">اسحب ←</div>
+  <img class="logo" src="../assets/logo-lockup-navy.png" alt="DERMAVIA" style="bottom:96px;left:auto;right:140px;transform:rotate(-.8deg);width:260px">
+</section>
+
+<!-- 2 · acne -->
+<section class="slide" id="s2">
+  <div class="ribbon">-25%</div>
+  <div class="page"><div class="in">
+    <div class="hand head"><span class="hl">حبوب ودهون</span></div>
+    <div class="arrow">↓</div>
+    <div class="bundle">باقة الحبوب</div>
+    <div class="packs">
+      <div class="pk"><span class="tape"></span><img data-pack="rozex-plus.png" alt=""><span class="lbl">Rozex Plus</span></div>
+      <div class="plus">+</div>
+      <div class="pk"><span class="tape"></span><img data-pack="anti-acne.png" alt=""><span class="lbl">Anti-Acne Gel</span></div>
+    </div>
+    <div class="acts">غسول Anti-Acne: <b>ساليسيليك أسيد وزنك</b><br>روزكس بلس: <b>أزيليك أسيد وتي تري وسلفر</b></div>
+    <div class="use">روزكس مرتين باليوم، الصبح والمسا</div>
+    <div class="price"><span class="old">53,000</span><span class="new">39,750 <small>د.ع</small></span></div>
+    <img class="flogo" src="../assets/logo-lockup-navy.png" alt="DERMAVIA">
+  </div></div>
+</section>
+
+<!-- 3 · dark spots -->
+<section class="slide" id="s3">
+  <div class="ribbon">-25%</div>
+  <div class="page"><div class="in">
+    <div class="hand head"><span class="hl">بقع وتصبغات</span></div>
+    <div class="arrow">↓</div>
+    <div class="bundle">باقة البقع</div>
+    <div class="packs">
+      <div class="pk"><span class="tape"></span><img data-pack="dark-spots.png" alt=""><span class="lbl">Dark Spots Cream</span></div>
+      <div class="plus">+</div>
+      <div class="pk"><span class="tape"></span><img data-pack="all-skin.png" alt=""><span class="lbl">All Skin Gel</span></div>
+    </div>
+    <div class="acts">غسول All Skin: <b>لاكتيك أسيد وبابونج وبانثينول</b><br>دارك سبوتس: <b>ألفا أربوتين وفيتامين <bdi>C</bdi></b></div>
+    <div class="use">طبقة خفيفة كل يوم، وتبقى بدون غسل</div>
+    <div class="price"><span class="old">47,000</span><span class="new">35,250 <small>د.ع</small></span></div>
+    <img class="flogo" src="../assets/logo-lockup-navy.png" alt="DERMAVIA">
+  </div></div>
+</section>
+
+<!-- 4 · winter -->
+<section class="slide" id="s4">
+  <div class="ribbon">-25%</div>
+  <div class="page"><div class="in">
+    <div class="hand head"><span class="hl">جفاف الشتا</span></div>
+    <div class="arrow">↓</div>
+    <div class="bundle">باقة الشتاء</div>
+    <div class="packs">
+      <div class="pk"><span class="tape"></span><img data-pack="atovia.png" alt=""><span class="lbl">Atovia</span></div>
+      <div class="plus">+</div>
+      <div class="pk"><span class="tape"></span><img data-pack="all-skin.png" alt=""><span class="lbl">All Skin Gel</span></div>
+    </div>
+    <div class="acts">غسول All Skin: <b>لاكتيك أسيد وبابونج وبانثينول</b><br>أتوفيا: <b>فيتامينات <span class="ltr">A · E · F</span></b></div>
+    <div class="use">للإيدين والوجه والجسم، وللعائلة كلها</div>
+    <div class="price"><span class="old">49,000</span><span class="new">36,750 <small>د.ع</small></span></div>
+    <div class="note">الإكزيما والصدفية: راجع طبيب جلدية</div>
+    <img class="flogo" src="../assets/logo-lockup-navy.png" alt="DERMAVIA">
+  </div></div>
+</section>
+
+<!-- 5 · hair (Viapecia, navy page) -->
+<section class="slide dark" id="s5">
+  <div class="ribbon">-25%</div>
+  <div class="page"><div class="in">
+    <div class="hand head"><span class="hl">تساقط الشعر</span></div>
+    <div class="arrow" style="color:#ff8f8f">↓</div>
+    <div class="bundle">باقة الشعر</div>
+    <div class="packs">
+      <div class="pk"><span class="tape"></span><img data-pack="hair-spray.png" alt=""><span class="lbl">Hair Loss Spray</span></div>
+      <div class="plus">+</div>
+      <div class="pk"><span class="tape"></span><img data-pack="hair-shampoo.png" alt=""><span class="lbl">Hair Loss Shampoo</span></div>
+    </div>
+    <div class="acts">شامبو وسبراي: <b>بروكابيل وكافيين وبيوتين</b></div>
+    <div class="use">السبراي 5 بخات مرتين باليوم، ويا مساج على فروة نظيفة</div>
+    <div class="price"><span class="old">56,000</span><span class="new">42,000 <small>د.ع</small></span></div>
+    <div class="note">التساقط الشديد: راجع طبيب جلدية</div>
+  </div></div>
+</section>
+
+<!-- 6 · offer + close -->
+<section class="slide" id="s6">
+  <div class="ribbon">-25%</div>
+  <svg class="spark" style="top:170px;right:120px"><use href="#sp"/></svg>
+  <svg class="spark" style="top:260px;left:150px;width:30px;height:30px"><use href="#sp"/></svg>
+  <div class="page"><div class="in">
+    <div class="hand" style="font-size:88px;margin-top:40px">كل باقة بيها منتجين</div>
+    <div class="arrow">↓</div>
+    <div class="hand" style="font-size:104px"><span class="hl">التوصيل ببلاش</span></div>
+    <div style="font-size:46px;font-weight:700;margin-top:34px">خصم 25% · يوصل خلال يوم</div>
+    <div class="use" style="font-size:52px;margin-top:40px">مشكلتك مو بالورقة؟<br>الصيدلاني يختارلك ببلاش</div>
+    <div class="cta">
+      <div class="k">دز كلمة <span class="w">كرسمس</span> بالدايركت</div>
+      <div class="d">العرض لحد 31 كانون الأول</div>
+      <div class="wa">أو واتساب <span class="ltr">07741050454</span></div>
+    </div>
+    <img src="../assets/logo-lockup-navy.png" alt="DERMAVIA" style="width:280px">
+  </div></div>
+</section>
+
+<script>
+// Real pack cut-outs go in ../assets/packs/<name>. A missing file shows a red dashed slot with its name.
+for (const img of document.querySelectorAll('img[data-pack]')) {
+  img.onerror = () => {
+    const ph = document.createElement('div');
+    ph.className = 'ph'; ph.textContent = 'PACK MISSING: ' + img.dataset.pack;
+    img.replaceWith(ph);
+  };
+  img.src = '../assets/packs/' + img.dataset.pack;
+}
+</script>
+</body>
+</html>
