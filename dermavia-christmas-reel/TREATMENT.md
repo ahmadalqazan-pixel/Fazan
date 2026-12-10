@@ -1,8 +1,8 @@
 # Dermavia × Viapecia — Christmas Reel · Treatment
 
 Style: **Dark Tech Keynote** (`dark-keynote`), adapted for real pack photos.
-Format: 1080×1920, 30 fps (the brief's rate), ~25 s, -14 LUFS. On-screen text Arabic (Iraqi), RTL, Noto Kufi Arabic (DIN Next LT Arabic is not installed here).
-No voiceover file yet: the film is cut to the brief's timings and leaves room for one (music already ducks in the VO windows).
+Format: 1080×1920, 30 fps (the brief's rate), 26.1 s, seamless loop, -14 LUFS. On-screen text Arabic (Iraqi), RTL, Noto Kufi Arabic (DIN Next LT Arabic is not installed here).
+No voiceover file yet: the film is cut to the brief's timings and leaves room for one. Music is not ducked (there is no voice to duck under); add `assets/voiceover.*` and the mix gets a duck of ~8 dB under it.
 
 ## 0. How the style is bent for this brief
 
@@ -83,3 +83,11 @@ Music ducks ~8 dB under VO windows, foley ~4 dB. Loudness -14 LUFS.
 - White `#F2EFE6` primary, grey `#9DA59F` secondary, gold for the offer only, deep red only in the hook.
 - No subtitle toasts in the sample: the on-screen lines are the script's text. When a VO is added, the `.srt` follows the VO and the burned headlines stay as they are.
 - Hook reading time is shorter than the library's reading rule (the brief fixes 3 s); the hook lines stay on until 3.4 s.
+
+## 9. Loop (added after the first cut)
+
+25.6–26.05 s: the CTA lines squash flat, the packs and the grid go dark and the floor returns to the opening level, so the last frame equals the first (mean pixel difference 0.23 / 255). The final C chord rings down into the low C under the hook; the seam sits inside a 0.45 s quiet dip before the first word tick.
+
+## 10. As built (timings moved to the beat grid and to reading time)
+
+0–3.65 hook · 3.0–6.5 reveal (line from 3.45) · 6.0–8.4 bundle 1 · 8.4–10.8 bundle 2 · 10.3–10.7 freeze (music to zero) · 10.8–16.2 25 % (locks on the beat at 11.4) · 16.2–19.6 pharmacist chat · 19.6–21.75 badges (land on the downbeat at 19.8) · 21.75–25.6 CTA · 25.6–26.1 loop outro.

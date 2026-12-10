@@ -84,6 +84,7 @@ for e in at('lock'): X.add(fx, X.click(pitch=1.1, v=.22), e['t'])
 for e in at('drop'):   # felt mallet + sine drop
     X.add(fx, X.thump(.5, f=58), e['t'])
     X.add(fx, X.ding(.08), e['t'])
+for e in at('retract'): X.add(fx, X.lp(X.whoosh(.45, .22), 2200), e['t'] - .05)   # the light going out
 for e in at('bubble'): X.add(fx, X.pop(.16), e['t'])
 for e in at('typing'):
     for k in range(3): X.add(fx, X.click(pitch=2.0, v=.06), e['t'] + k * .1, pan=-.3)
