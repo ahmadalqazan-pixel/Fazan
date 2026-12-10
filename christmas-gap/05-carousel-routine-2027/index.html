@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>روتين 2027 بخطوتين · كاروسيل</title>
+<style>
+@font-face{font-family:Kufi;src:url(../fonts/NotoKufiArabic.ttf);font-weight:100 900}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.ttf);font-weight:700}
+@font-face{font-family:Jost;src:url(../fonts/Jost.ttf);font-weight:100 900}
+:root{--desk:#F7F3EC;--navy:#1B2F54;--green:#66AB57;--red:#B3202A;--gold:#C9A24A;--hl:#FFE45C;--paper:#FFFDF7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#ccc;font-family:Kufi,sans-serif;color:var(--navy)}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--desk);margin:0 auto 40px}
+/* gold bokeh on the desk */
+.slide::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 8% 12%,#C9A24A40 0 26px,#0000 60px),radial-gradient(circle at 93% 30%,#C9A24A33 0 18px,#0000 46px),
+  radial-gradient(circle at 5% 70%,#C9A24A2a 0 34px,#0000 70px),radial-gradient(circle at 96% 88%,#C9A24A38 0 22px,#0000 56px),
+  radial-gradient(ellipse at 50% 100%,#d9cfc0 0,#0000 55%)}
+/* calendar pad: pages stacked below, top page on top */
+.pad{position:absolute;top:96px;left:80px;right:80px;bottom:70px}
+.pad .under{position:absolute;inset:0;background:#f1ece2;border-radius:0 0 10px 10px;box-shadow:0 2px 3px #0002}
+.pad .under.u1{transform:translate(6px,10px) rotate(.6deg)}
+.pad .under.u2{transform:translate(-5px,18px) rotate(-.5deg);background:#ebe5d8}
+.sheet{position:absolute;inset:0;background:var(--paper);border-radius:0 0 10px 10px;box-shadow:0 18px 40px -12px #6b5a3e55;overflow:hidden}
+/* red header band with perforation, like a tear-off calendar */
+.band{height:150px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:26px 54px 0;position:relative}
+.band::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:14px;
+  background:radial-gradient(circle,#0000 0 5px,var(--paper) 5.5px) 0 0/22px 14px}
+.band .t{font-size:44px;font-weight:800}
+.band .n{font-family:Jost;font-weight:600;font-size:38px;direction:ltr;opacity:.9}
+/* binding: navy bar + rings over the top edge */
+.bind{position:absolute;top:-30px;left:-14px;right:-14px;height:46px;background:var(--navy);border-radius:10px;z-index:3;box-shadow:0 6px 10px #0003}
+.rings{position:absolute;top:-58px;left:60px;right:60px;display:flex;justify-content:space-between;z-index:4}
+.rings i{width:22px;height:74px;border-radius:12px;background:linear-gradient(90deg,#8d96a6,#e9edf3 45%,#6f7888);box-shadow:0 3px 4px #0004}
+.in{position:absolute;top:150px;left:0;right:0;bottom:0;padding:36px 60px 34px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hand{font-family:Ruqaa;font-weight:700;line-height:1.25}
+.hl{position:relative;display:inline-block;padding:0 14px;z-index:0}
+.hl::before{content:"";position:absolute;z-index:-1;left:-6px;right:-10px;top:42%;bottom:2%;background:var(--hl);opacity:.85;
+  border-radius:40% 12% 35% 10%/30% 60% 20% 70%;transform:rotate(-1.5deg) skewX(-6deg)}
+.title{font-size:92px}
+/* packs */
+.packs{display:flex;gap:40px;align-items:flex-end;justify-content:center;height:340px;margin:14px 0 4px;direction:ltr}
+.packs img{max-height:325px;max-width:330px;display:block;filter:drop-shadow(0 14px 14px #0003)}
+.plus{font-size:76px;font-weight:300;align-self:center}
+/* the two steps */
+.steps{width:100%;margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.step{display:flex;align-items:center;gap:24px;text-align:right;font-size:38px;font-weight:700;line-height:1.45;padding:10px 0;border-bottom:2px dashed #1B2F5430}
+.step .box{flex:none;width:58px;height:58px;border:5px solid var(--navy);border-radius:10px;position:relative}
+.step .box::after{content:"";position:absolute;left:12px;top:-14px;width:22px;height:46px;border:solid var(--green);border-width:0 10px 10px 0;transform:rotate(40deg);border-radius:2px}
+.step .k{font-size:30px;font-weight:600;opacity:.7;display:block;line-height:1.3}
+.step small{display:block;font-size:30px;line-height:1.4;font-weight:600;color:#2d4a7a}
+bdi{font-family:Jost,Kufi;font-weight:600}
+.price{margin-top:22px;display:flex;align-items:baseline;gap:30px;justify-content:center}
+.old{font-size:46px;font-weight:600;opacity:.6;position:relative}
+.old::after{content:"";position:absolute;left:-8px;right:-8px;top:55%;height:6px;background:var(--red);transform:rotate(-8deg);border-radius:3px}
+.new{font-size:84px;font-weight:900;line-height:1.3}
+.new small{font-size:42px;font-weight:700}
+.note{font-size:28px;font-weight:600;margin:2px 0 10px;opacity:.85}
+.flogo{margin-top:auto;width:190px}
+/* dark (Viapecia) */
+.dark{background:#0f1a30}.dark::before{opacity:.5}
+.dark .sheet{background:#18294A;color:#F7F3EC}
+.dark .band::after{background:radial-gradient(circle,#0000 0 5px,#18294A 5.5px) 0 0/22px 14px}
+.dark .under{background:#22355a}.dark .under.u2{background:#1d2f52}
+.dark .hl{color:var(--navy)}.dark .hl::before{opacity:.95;top:12%}
+.dark .step{border-color:#ffffff30}.dark .step .box{border-color:#F7F3EC}.dark .step small{color:#cfe0ff}
+.dark .bind{background:#0b1426}
+/* christmas ribbon */
+.ribbon{position:absolute;top:58px;left:-78px;width:340px;transform:rotate(-38deg);background:var(--red);color:#fff;
+  text-align:center;font:800 40px/1.6 Kufi;z-index:6;box-shadow:0 6px 12px #0003;direction:ltr}
+.ribbon::before,.ribbon::after{content:"";position:absolute;left:0;right:0;height:4px;background:var(--gold);opacity:.85}
+.ribbon::before{top:6px}.ribbon::after{bottom:6px}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.cta{margin-top:auto;background:var(--navy);color:#F7F3EC;border-radius:24px;padding:28px 34px;width:100%}
+.cta .k{font-size:50px;font-weight:800;line-height:1.5}
+.cta .k .w{color:var(--navy);background:var(--hl);padding:0 14px;border-radius:10px}
+.cta .d{font-size:36px;font-weight:600;margin-top:6px}
+.cta .wa{font-size:36px;font-weight:600;margin-top:8px;opacity:.9}
+</style>
+</head>
+<body>
+
+<!-- 1 · cover: the 1 January page -->
+<section class="slide" id="s1">
+  <div class="ribbon">-25%</div>
+  <div class="pad">
+    <div class="under u2"></div><div class="under u1"></div>
+    <div class="bind"></div><div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet">
+      <div class="band"><span class="t">كانون الثاني</span><span class="n">2027</span></div>
+      <div class="in" style="padding-top:6px">
+        <div style="font-family:Jost;font-weight:700;font-size:270px;line-height:1;color:var(--red)">1</div>
+        <div class="hand" style="font-size:96px;margin-top:6px">قرار 2027 اللي<br><span class="hl">فعلاً تكدر تلتزم بيه</span></div>
+        <div style="font-size:50px;font-weight:700;margin-top:34px">مو 10 خطوات… خطوتين بس</div>
+        <div class="steps" style="width:auto;margin-top:26px">
+          <div class="step" style="border:0;padding:0"><span class="box" style="--x:0"></span>غسول</div>
+          <div class="step" style="border:0;padding:0"><span class="box"></span>منتج واحد حسب مشكلتك</div>
+        </div>
+        <div class="hand" style="margin-top:auto;align-self:flex-end;font-size:46px;color:#2d4a7a">اسحب ←</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · acne -->
+<section class="slide" id="s2">
+  <div class="ribbon">-25%</div>
+  <div class="pad">
+    <div class="under u2"></div><div class="under u1"></div>
+    <div class="bind"></div><div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet">
+      <div class="band"><span class="t">روتين 2027</span><span class="n">1 / 4</span></div>
+      <div class="in">
+        <div class="hand title"><span class="hl">حبوب ودهون</span></div>
+        <div class="packs"><img src="../assets/packs/rozex-plus.png" alt="Rozex Plus" style="max-height:270px"><div class="plus">+</div><img src="../assets/packs/anti-acne.png" alt="Anti-Acne Gel"></div>
+        <div class="steps">
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 1 · غسول</span><bdi>Anti-Acne Gel</bdi></div></div>
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 2</span><bdi>Rozex Plus</bdi> <small>صبح ومسا</small></div></div>
+        </div>
+        <div class="price"><span class="old">53,000</span><span class="new">39,750 <small>د.ع</small></span></div>
+        <img class="flogo" src="../assets/logo-lockup-navy.png" alt="DERMAVIA">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · dark spots -->
+<section class="slide" id="s3">
+  <div class="ribbon">-25%</div>
+  <div class="pad">
+    <div class="under u2"></div><div class="under u1"></div>
+    <div class="bind"></div><div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet">
+      <div class="band"><span class="t">روتين 2027</span><span class="n">2 / 4</span></div>
+      <div class="in">
+        <div class="hand title"><span class="hl">بقع وتصبغات</span></div>
+        <div class="packs"><img src="../assets/packs/dark-spots.png" alt="Dark Spots"><div class="plus">+</div><img src="../assets/packs/all-skin.png" alt="All Skin Gel"></div>
+        <div class="steps">
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 1 · غسول</span><bdi>All Skin Gel</bdi></div></div>
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 2</span><bdi>Dark Spots</bdi> <small>طبقة خفيفة يومياً وتبقى بدون غسل</small></div></div>
+        </div>
+        <div class="price"><span class="old">47,000</span><span class="new">35,250 <small>د.ع</small></span></div>
+        <img class="flogo" src="../assets/logo-lockup-navy.png" alt="DERMAVIA">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · winter -->
+<section class="slide" id="s4">
+  <div class="ribbon">-25%</div>
+  <div class="pad">
+    <div class="under u2"></div><div class="under u1"></div>
+    <div class="bind"></div><div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet">
+      <div class="band"><span class="t">روتين 2027</span><span class="n">3 / 4</span></div>
+      <div class="in">
+        <div class="hand title"><span class="hl">جفاف الشتا</span></div>
+        <div class="packs"><img src="../assets/packs/atovia.png" alt="Atovia"><div class="plus">+</div><img src="../assets/packs/all-skin.png" alt="All Skin Gel"></div>
+        <div class="steps">
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 1 · غسول</span><bdi>All Skin Gel</bdi></div></div>
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 2</span><bdi>Atovia</bdi> <small>فيتامينات <span class="ltr">A · E · F</span>، للإيدين والوجه والجسم</small></div></div>
+        </div>
+        <div class="price"><span class="old">49,000</span><span class="new">36,750 <small>د.ع</small></span></div>
+        <div class="note">أكزيما أو صدفية؟ راجع طبيب جلدية</div>
+        <img class="flogo" src="../assets/logo-lockup-navy.png" alt="DERMAVIA">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · hair (Viapecia, dark, no Dermavia logo) -->
+<section class="slide dark" id="s5">
+  <div class="ribbon">-25%</div>
+  <div class="pad">
+    <div class="under u2"></div><div class="under u1"></div>
+    <div class="bind"></div><div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet">
+      <div class="band"><span class="t">روتين 2027</span><span class="n">4 / 4</span></div>
+      <div class="in">
+        <div class="hand title"><span class="hl">تساقط الشعر</span></div>
+        <div class="packs"><img src="../assets/packs/hair-spray.png" alt="Hair Loss Spray"><div class="plus">+</div><img src="../assets/packs/hair-shampoo.png" alt="Hair Loss Shampoo"></div>
+        <div class="steps">
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 1 · شامبو</span><bdi>Hair Loss Shampoo</bdi> <small>بروكابيل، بيوتين، كافيين</small></div></div>
+          <div class="step"><span class="box"></span><div><span class="k">خطوة 2</span><bdi>Hair Loss Spray</bdi> <small>5 بخات مرتين يومياً ويا مساج على فروة نظيفة</small></div></div>
+        </div>
+        <div class="price"><span class="old">56,000</span><span class="new">42,000 <small>د.ع</small></span></div>
+        <div class="note">تساقط شديد؟ راجع طبيب جلدية</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · close -->
+<section class="slide" id="s6">
+  <div class="ribbon">-25%</div>
+  <div class="pad">
+    <div class="under u2"></div><div class="under u1"></div>
+    <div class="bind"></div><div class="rings"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet">
+      <div class="band"><span class="t">كل يوم</span><span class="n">2027</span></div>
+      <div class="in">
+        <div class="hand" style="font-size:92px;margin-top:10px;line-height:1.55">خطوتين كل يوم…<br><span class="hl">وتبدي 2027 صح</span></div>
+        <div style="font-size:42px;font-weight:700;margin-top:34px;line-height:1.6">كل باقة بيها منتجين ← <span style="color:var(--red)">التوصيل ببلاش</span><br>خصم 25% · يوصل خلال يوم</div>
+        <div class="hand" style="font-size:52px;margin-top:30px;color:#2d4a7a">مشكلتك مو هنا؟<br>الصيدلاني يختارلك ببلاش</div>
+        <div class="cta">
+          <div class="k">دز كلمة <span class="w">كرسمس</span> بالدايركت</div>
+          <div class="d">العرض لحد 31 كانون الأول</div>
+          <div class="wa">أو واتساب <span class="ltr">07741050454</span></div>
+        </div>
+        <img src="../assets/logo-lockup-navy.png" alt="DERMAVIA" style="width:250px;margin-top:22px">
+      </div>
+    </div>
+  </div>
+</section>
+</body>
+</html>
