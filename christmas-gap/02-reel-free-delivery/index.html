@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شنو تاخذ وياه حتى يصير التوصيل ببلاش؟</title>
+<style>
+@font-face{font-family:Kufi;src:url(../fonts/NotoKufiArabic.ttf);font-weight:100 900}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.ttf);font-weight:700}
+@font-face{font-family:Jost;src:url(../fonts/Jost.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Kufi,sans-serif;color:#13213D}
+.abs{position:absolute;left:0;top:0;will-change:transform,opacity}
+#bg{position:absolute;inset:0}
+#floor{position:absolute;left:0;right:0;top:1270px;bottom:0;border-top:8px solid #13213D}
+.card{background:#fff;border:8px solid #13213D;border-radius:34px;box-shadow:14px 14px 0 #13213D;padding:18px 40px 26px;
+  text-align:center;font-weight:800;white-space:nowrap;transform-origin:50% 50%}
+.card b{font-weight:900}
+.pack{height:470px;width:auto;transform-origin:50% 100%;filter:drop-shadow(0 16px 10px #0004)}
+.slot{width:300px;height:430px;border:9px dashed #13213D;border-radius:30px;display:flex;align-items:center;justify-content:center;
+  font:900 230px/1 Kufi;color:#13213D;background:#ffffff8c;transform-origin:50% 100%}
+.stamp{font:900 104px/1.2 Kufi;color:#fff;background:#B3202A;border:8px solid #13213D;border-radius:26px;padding:6px 40px 16px;
+  box-shadow:10px 10px 0 #13213D;transform-origin:50% 50%;white-space:nowrap}
+.price{text-align:center;white-space:nowrap}
+.price .bn{font:800 54px/1.3 Kufi}
+.price .row{display:flex;gap:28px;align-items:baseline;justify-content:center;direction:rtl}
+.price .nw{font:900 96px/1.15 Kufi}
+.price .nw small{font-size:46px}
+.price .ol{font:700 48px/1 Kufi;opacity:.65;position:relative}
+.price .ol::after{content:"";position:absolute;left:-8px;right:-8px;top:52%;height:7px;background:#B3202A;transform:rotate(-9deg);border-radius:4px}
+.badge{width:190px;height:190px;border-radius:50%;background:#B3202A;color:#fff;border:8px solid #13213D;box-shadow:8px 8px 0 #13213D;
+  display:flex;align-items:center;justify-content:center;font:900 54px/1 Kufi;direction:ltr;transform-origin:50% 50%}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.tag{width:760px;background:#FFFDF7;border:8px solid #13213D;border-radius:30px 30px 30px 30px;box-shadow:14px 14px 0 #13213D;
+  padding:46px 40px 40px;text-align:center;transform-origin:50% 0}
+.tag .hand{font:700 104px/1.35 Ruqaa}
+.tag .sub{font:800 64px/1.5 Kufi;margin-top:10px}
+.spark{width:90px;height:90px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="floor"></div>
+  <div id="layer"></div>
+</div>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <symbol id="sp" viewBox="0 0 40 40"><path d="M20 0C22 14 26 18 40 20C26 22 22 26 20 40C18 26 14 22 0 20C14 18 18 14 20 0Z" fill="#E2B85C" stroke="#13213D" stroke-width="2"/></symbol>
+ </defs>
+</svg>
+<script>
+// ---------- timeline (120 bpm, beat 0.5 s). render(t) is a pure function of t. ----------
+const FPS = 30, DUR = 24, BEAT = 0.5;
+const INK = '#13213D', OFF = '#F7F3EC', RED = '#B3202A';
+const PK = n => '../assets/packs/' + n + '.png';
+const ROUNDS = [
+  { t: 5.5,  bg: '#66AB57', stripe: '#7DBD6E', floor: '#4E8C42', key: '#3F7F35',
+    q: 'عندك <b style="color:#3F7F35">روزكس</b>؟', a: 'وياه <b style="color:#3F7F35">غسول <span class="ltr">Anti-Acne</span></b>',
+    bn: 'باقة الحبوب', nw: '39,750', ol: '53,000', A: 'rozex-plus', B: 'anti-acne' },
+  { t: 9.0,  bg: '#C73F7A', stripe: '#D45A8E', floor: '#A32E62', key: '#A32E62',
+    q: 'عندك <b style="color:#A32E62">دارك سبوتس</b>؟', a: 'وياه <b style="color:#A32E62">غسول <span class="ltr">All Skin</span></b>',
+    bn: 'باقة البقع', nw: '35,250', ol: '47,000', A: 'dark-spots', B: 'all-skin' },
+  { t: 12.5, bg: OFF, stripe: '#F1DADA', floor: '#E6D9C6', key: RED,
+    q: 'عندك <b style="color:#B3202A">أتوفيا</b>؟', a: 'وياها <b style="color:#B3202A">غسول <span class="ltr">All Skin</span></b>',
+    bn: 'باقة الشتاء', nw: '36,750', ol: '49,000', A: 'atovia', B: 'all-skin' },
+  { t: 16.0, bg: '#1B2F54', stripe: '#24396A', floor: '#13213D', key: '#1B2F54', dark: true,
+    q: 'عندك <b style="color:#1B2F54">شامبو التساقط</b>؟', a: 'وياه <b style="color:#1B2F54">السبراي</b>',
+    bn: 'باقة الشعر', nw: '42,000', ol: '56,000', A: 'hair-shampoo', B: 'hair-spray' },
+];
+const T_CTX = 3.0, T_TEASE = 19.5, T_CTA = 21.0;
+
+// sound events, read by render.mjs -> mix.py
+const EVENTS = [];
+for (let b = 0; b < DUR / BEAT; b++) EVENTS.push({ t: b * BEAT, k: b % 2 ? 'hat' : 'kick' });
+EVENTS.push({ t: 0.6, k: 'tap' }, { t: 1.4, k: 'tap' }, { t: 2.2, k: 'tap' });
+EVENTS.push({ t: T_CTX, k: 'cut' }, { t: T_CTX + 1.0, k: 'pop' }, { t: T_CTX + 1.5, k: 'stamp' });
+for (const r of ROUNDS) EVENTS.push({ t: r.t, k: 'cut' }, { t: r.t + 0.5, k: 'tap' }, { t: r.t + 1.0, k: 'pop' },
+  { t: r.t + 1.5, k: 'cash' }, { t: r.t + 2.0, k: 'stamp' }, { t: r.t + 2.0, k: 'bell' });
+EVENTS.push({ t: T_TEASE, k: 'cut' }, { t: T_TEASE + 0.3, k: 'pop' }, { t: T_CTA, k: 'cut' }, { t: T_CTA + 0.5, k: 'swish' },
+  { t: T_CTA + 1.0, k: 'bell' }, { t: 23.0, k: 'end' });
+
+// ---------- easing ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lin = (t, t0, d) => clamp((t - t0) / d);
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+function pop(t, t0, d = 0.3) { // backOut: 0 -> overshoot -> 1
+  const x = lin(t, t0, d); if (x <= 0) return 0;
+  const c = 1.9, u = x - 1; return 1 + (c + 1) * u * u * u + c * u * u;
+}
+function slam(t, t0) { const x = lin(t, t0, 0.18); return x <= 0 ? 0 : 1 + (1 - easeOut(x)) * 1.4; } // big -> 1
+const tapY = (t, t0) => { const x = (t - t0) / 0.22; return x > 0 && x < 1 ? Math.sin(x * Math.PI) * 26 : 0; };
+
+// ---------- DOM ----------
+const L = document.getElementById('layer');
+const mk = (html, cls = '') => { const d = document.createElement('div'); d.className = 'abs ' + cls; d.innerHTML = html; L.appendChild(d); return d; };
+function put(el, { x, y, s = 1, r = 0, o = 1, ax = 0.5, ay = 0.5 }) {
+  if (o <= 0.001 || s <= 0.001) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (w > 1000) s *= 1000 / w;
+  el.style.transform = `translate(${x - w * ax}px,${y - h * ay}px) rotate(${r}deg) scale(${s})`;
+  el.style.opacity = o;
+}
+function packEl(name) { const d = mk(`<img class="pack" src="${PK(name)}">`); return d; }
+
+const hookCard = mk('<div class="card" style="font-size:94px;line-height:1.45;padding:24px 50px 34px">شنو تاخذ وياه<br>حتى يصير التوصيل<br><span style="color:#B3202A">ببلاش؟</span></div>');
+const ctx1 = mk('<div class="card" style="font-size:74px;line-height:1.5">منتج واحد = توصيل<div style="font-size:48px;font-weight:700">4,000 ببغداد · 5,000 بالمحافظات</div></div>');
+const ctx2 = mk('<div class="card" style="font-size:96px;line-height:1.4">منتجين = <span style="color:#B3202A">ببلاش</span></div>');
+const slotEl = mk('<div class="slot">؟</div>');
+const hookRozex = packEl('rozex-plus');
+const badge = mk('<div class="badge">-25%</div>');
+const hand = mk(`<svg width="230" height="520" viewBox="0 0 200 452" style="display:block">
+  <g stroke="#13213D" stroke-width="8" stroke-linejoin="round" fill="#E9B48F">
+   <rect x="40" y="4" width="50" height="200" rx="25"/>
+   <rect x="28" y="150" width="148" height="180" rx="56"/>
+   <circle cx="112" cy="168" r="28"/><circle cx="150" cy="186" r="26"/>
+   <ellipse cx="176" cy="250" rx="26" ry="46" transform="rotate(-20 176 250)"/>
+  </g>
+  <rect x="18" y="312" width="172" height="150" fill="#fff" stroke="#13213D" stroke-width="8"/>
+  <line x1="18" y1="342" x2="190" y2="342" stroke="#13213D" stroke-width="6"/>
+ </svg>`);
+hand.style.zIndex = 5;
+const HAND_TIP = { x: 65 * 1.15, y: 8 * 1.15 }; // fingertip inside the svg box
+
+for (const r of ROUNDS) {
+  r.qEl = mk(`<div class="card" style="font-size:96px">${r.q}</div>`);
+  r.aEl = mk(`<div class="card" style="font-size:76px">${r.a}</div>`);
+  r.pA = packEl(r.A); r.pB = packEl(r.B);
+  r.pr = mk(`<div class="price" style="color:${r.dark ? '#F7F3EC' : '#13213D'}"><div class="bn">${r.bn}</div><div class="row"><span class="nw">${r.nw} <small>د.ع</small></span><span class="ol">${r.ol}</span></div></div>`);
+  r.st = mk('<div class="stamp">ببلاش!</div>');
+  r.sp = [mk('<svg class="spark"><use href="#sp"/></svg>'), mk('<svg class="spark"><use href="#sp"/></svg>')];
+}
+const teaseTag = mk(`<div class="tag"><div class="hand">باچر: هدية بخط إيدك</div><div class="sub">تابعنا</div></div>`);
+const ribbon = mk('<div style="width:1080px;height:70px;background:#B3202A;border-top:6px solid #E2B85C;border-bottom:6px solid #E2B85C"></div>');
+const ROW = ['hair-spray', 'atovia', 'dark-spots', 'rozex-plus'].map(n => { const d = mk(`<img class="pack" style="height:330px" src="${PK(n)}">`); return d; });
+const cta1 = mk('<div class="card" style="font-size:84px">دز كلمة <span style="background:#B3202A;color:#fff;border-radius:18px;padding:0 20px">كرسمس</span> بالدايركت</div>');
+const cta2 = mk('<div style="font:800 66px/1.4 Kufi;color:#13213D;text-align:center;white-space:nowrap">العرض لحد 31 كانون الأول</div>');
+const cta3 = mk('<div style="font:700 58px/1.4 Kufi;color:#13213D;text-align:center;white-space:nowrap">أو واتساب <span class="ltr">07741050454</span></div>');
+const logo = mk('<img src="../assets/logo-lockup-navy.png" style="width:360px;display:block">');
+
+const bgEl = document.getElementById('bg'), floorEl = document.getElementById('floor');
+function setSet(bg, stripe, floor) {
+  bgEl.style.background = `repeating-linear-gradient(-35deg,${bg} 0 60px,${stripe} 60px 120px)`;
+  floorEl.style.background = floor;
+}
+
+// ---------- render ----------
+const SLOT_R = { x: 750, y: 1270 }, SLOT_L = { x: 330, y: 1270 };
+function hide(...els) { for (const e of els) e.style.display = 'none'; }
+function render(t) {
+  for (const c of L.children) c.style.display = 'none';
+  let scene;
+  if (t < T_CTX) scene = 'hook'; else if (t < ROUNDS[0].t) scene = 'ctx';
+  else if (t < T_TEASE) scene = 'round'; else if (t < T_CTA) scene = 'tease'; else scene = 'cta';
+  bgEl.style.backgroundPosition = `${(t * 40) % 140}px 0`;
+
+  if (scene === 'hook' || scene === 'ctx') {
+    setSet(OFF, '#EFE6D6', '#E6D9C6');
+    put(hookRozex, { x: SLOT_R.x, y: SLOT_R.y, ay: 1 });
+    put(slotEl, { x: SLOT_L.x, y: SLOT_L.y - 20, ay: 1, r: Math.sin(t * 9) * (t < 3 ? 2 : 0) });
+    put(badge, { x: 950, y: 1440, r: -12 });
+    if (scene === 'hook') {
+      put(hookCard, { x: 540, y: 560 }); // full hook text from frame 0
+      const taps = [0.6, 1.4, 2.2]; let dy = 0; for (const k of taps) dy += tapY(t, k);
+      const inY = 1 - easeOut(lin(t, 0, 0.4));
+      put(hand, { x: SLOT_L.x - HAND_TIP.x + 115, y: SLOT_L.y - 260 + dy + inY * 700, ax: 0, ay: 0 });
+    } else {
+      const k = t - T_CTX;
+      put(ctx1, { x: 540, y: 440, s: pop(t, T_CTX) });
+      put(ctx2, { x: 540, y: 690, s: pop(t, T_CTX + 1.0), r: -2 });
+      if (k > 1.0) put(slotEl, { x: SLOT_L.x, y: SLOT_L.y - 20, ay: 1, s: 1 + 0.06 * Math.sin(k * 14) });
+    }
+  }
+
+  if (scene === 'round') {
+    const r = [...ROUNDS].reverse().find(r => t >= r.t), k = t - r.t;
+    setSet(r.bg, r.stripe, r.floor);
+    put(r.qEl, { x: 540, y: 380, s: pop(t, r.t) });
+    put(r.pA, { x: SLOT_R.x, y: SLOT_R.y + tapY(t, r.t + 0.5) * 0.4, ay: 1, s: pop(t, r.t + 0.05) });
+    // hand taps pack A then leaves
+    const hin = easeOut(lin(t, r.t + 0.1, 0.35)), hout = easeOut(lin(t, r.t + 0.75, 0.3));
+    if (k < 1.1) put(hand, { x: SLOT_R.x - HAND_TIP.x - 235, y: SLOT_R.y - 230 + tapY(t, r.t + 0.5) + (1 - hin) * 900 + hout * 900, ax: 0, ay: 0 });
+    put(r.aEl, { x: 540, y: 590, s: pop(t, r.t + 1.0) });
+    const drop = easeOut(lin(t, r.t + 1.0, 0.25));
+    if (k >= 1.0) put(r.pB, { x: SLOT_L.x, y: SLOT_L.y - (1 - drop) * 900, ay: 1, s: 1 });
+    else put(slotEl, { x: SLOT_L.x, y: SLOT_L.y - 20, ay: 1 });
+    put(r.pr, { x: 540, y: 1420, s: pop(t, r.t + 1.5) });
+    put(r.st, { x: 540, y: 745, s: slam(t, r.t + 2.0), r: -10 });
+    put(badge, { x: 950, y: 1440, r: -12 });
+    if (k > 2.0) r.sp.forEach((s, i) => { const x = lin(t, r.t + 2.0, 0.6); put(s, { x: 540 + (i ? -330 : 330) * (0.6 + x * 0.4), y: 700 - x * 90, s: Math.sin(x * Math.PI) * 1.3, r: x * 90 }); });
+  }
+
+  if (scene === 'tease' || scene === 'cta') {
+    setSet(OFF, '#EFE6D6', '#E6D9C6');
+    const xs = [180, 420, 660, 900];
+    ROW.forEach((p, i) => put(p, { x: xs[i], y: 1270, ay: 1, s: pop(t, T_TEASE + i * 0.08) }));
+  }
+  if (scene === 'tease') {
+    const d = easeOut(lin(t, T_TEASE + 0.2, 0.35));
+    put(teaseTag, { x: 540, y: 380 - (1 - d) * 500, ay: 0, r: -3 + Math.sin(t * 3) * 1.2, o: d });
+  }
+  if (scene === 'cta') {
+    const w = easeOut(lin(t, T_CTA + 0.5, 0.45));
+    if (w > 0) { put(ribbon, { x: 540, y: 1090, ax: 0.5 }); ribbon.style.clipPath = `inset(0 0 0 ${(1 - w) * 100}%)`; }
+    put(cta1, { x: 540, y: 470, s: pop(t, T_CTA) });
+    put(cta2, { x: 540, y: 660, o: lin(t, T_CTA + 0.3, 0.25) });
+    put(cta3, { x: 540, y: 770, o: lin(t, T_CTA + 0.5, 0.25) });
+    put(logo, { x: 540, y: 1420, o: lin(t, T_CTA + 0.7, 0.3) });
+    put(badge, { x: 950, y: 1440, r: -12, s: pop(t, T_CTA + 1.0) });
+  }
+}
+window.render = render; window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS;
+render(Number(new URLSearchParams(location.search).get('t') || 0));
+</script>
+</body>
+</html>
