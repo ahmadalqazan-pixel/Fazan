@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اكتب اسم اللي تريد تهديه… بالكومنت</title>
+<style>
+@font-face{font-family:Kufi;src:url(../fonts/NotoKufiArabic.ttf);font-weight:100 900}
+@font-face{font-family:Ruqaa;src:url(../fonts/ArefRuqaa-Bold.ttf);font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Kufi,sans-serif;color:#1B2F54;
+  background:#F7F3EC radial-gradient(ellipse at 30% 25%,#fffaf2 0,#f7f3ec 45%,#e9dfcf 100%)}
+#grain{position:absolute;inset:-20px;opacity:.5;
+  background:repeating-linear-gradient(83deg,#0000 0 3px,#d8ccb81c 3px 4px),repeating-linear-gradient(-7deg,#0000 0 7px,#cdbfa714 7px 8px)}
+.abs{position:absolute;left:0;top:0}
+.txt{text-align:center;white-space:nowrap;font-weight:800;color:#1B2F54}
+.hook{font:900 104px/1.4 Kufi}
+.big{font:900 90px/1.4 Kufi}
+.mid{font:800 62px/1.5 Kufi}
+.small{font:700 42px/1.5 Kufi;opacity:.85}
+.red{color:#B3202A}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.card{width:780px;height:470px;background:#FFF8EA;border-radius:22px;box-shadow:0 3px 3px #0002,0 26px 40px -14px #6b5a3e66;
+  border:3px solid #eadbc0;position:relative}
+.card::before{content:"";position:absolute;inset:20px;border:3px solid #C9A24A80;border-radius:14px}
+.card .hole{position:absolute;top:34px;left:40px;width:30px;height:30px;border-radius:50%;background:#e9dfcf;box-shadow:inset 0 2px 3px #0003}
+.card .to{position:absolute;top:120px;right:70px;font:700 96px/1 Ruqaa;color:#1B2F54}
+.card .line{position:absolute;top:230px;right:250px;left:90px;height:4px;background:#1B2F5455;border-radius:2px}
+.name{position:absolute;top:96px;right:260px;font:700 120px/1.3 Ruqaa;color:#1B2F54;white-space:nowrap}
+.strike{position:absolute;top:178px;height:10px;background:#B3202A;border-radius:5px;transform:rotate(-6deg);transform-origin:100% 50%}
+.back{font:700 84px/1.45 Ruqaa;color:#1B2F54;text-align:center;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px}
+.pack{height:720px;width:auto;display:block;filter:drop-shadow(0 20px 14px #0004)}
+.price .nw{font:900 92px/1.2 Kufi}.price small{font-size:44px}
+.price .ol{font:700 50px/1 Kufi;opacity:.6;position:relative;margin-right:34px}
+.price .ol::after{content:"";position:absolute;left:-8px;right:-8px;top:52%;height:7px;background:#B3202A;transform:rotate(-9deg);border-radius:4px}
+</style>
+</head>
+<body>
+<div id="stage"><div id="grain"></div><div id="layer"></div></div>
+<script>
+// Stop motion: everything moves on 12 fps steps with a small per-step jitter. render(t) is pure in t.
+const FPS = 30, DUR = 23, STEP = 1 / 12;
+const T_CTX = 3, T_PROM = 7, T_OFFER = 12, T_TEASE = 16, T_CTA = 18;
+const NAMES = ['ماما', 'بابا', 'جدتي', 'أختي'];
+const NAME_T = [3.2, 4.15, 5.1, 6.05]; // write each name, struck out before the next
+const PK = n => '../assets/packs/' + n + '.png';
+
+const EVENTS = [];
+NAME_T.forEach((t0, i) => { EVENTS.push({ t: t0, k: 'pen', d: 0.5 }); if (i < 3) EVENTS.push({ t: t0 + 0.75, k: 'strike' }); });
+EVENTS.push({ t: 0, k: 'room' }, { t: T_CTX, k: 'paper' }, { t: T_PROM, k: 'paper' }, { t: T_PROM + 1.2, k: 'ribbon' }, { t: T_PROM + 2.4, k: 'bell' },
+  { t: T_OFFER, k: 'paper' }, { t: T_OFFER + 1.5, k: 'tick' }, { t: T_TEASE, k: 'flip' }, { t: T_CTA, k: 'paper' }, { t: T_CTA + 0.8, k: 'bell' }, { t: 21.6, k: 'end' });
+for (let b = 0; b < DUR / 0.6; b++) EVENTS.push({ t: b * 0.6, k: b % 4 === 0 ? 'pluck_low' : 'pluck' }); // soft music-box pulse, 100 bpm
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const q = t => Math.floor(t / STEP) * STEP;              // stop-motion time
+const lin = (t, t0, d) => clamp((q(t) - t0) / d);
+const ease = x => 1 - Math.pow(1 - x, 2);
+function jit(t, seed, amp = 3) { const n = Math.floor(t / STEP) * 9301 + seed * 49297; const r = Math.sin(n) * 43758.5453; return (r - Math.floor(r) - .5) * 2 * amp; }
+const L = document.getElementById('layer');
+const mk = (html, z = 1) => { const d = document.createElement('div'); d.className = 'abs'; d.style.zIndex = z; d.innerHTML = html; L.appendChild(d); return d; };
+function put(el, { x, y, s = 1, r = 0, o = 1, ax = .5, ay = .5, seed = 0, j = 3 }, t) {
+  if (o <= 0.001 || s <= 0.001) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  const w = el.offsetWidth, h = el.offsetHeight;
+  if (w > 1000) s *= 1000 / w;
+  const jx = jit(t, seed, j), jy = jit(t, seed + 7, j), jr = jit(t, seed + 13, j * .15);
+  el.style.transform = `translate(${x - w * ax + jx}px,${y - h * ay + jy}px) rotate(${r + jr}deg) scale(${s})`;
+  el.style.opacity = o;
+}
+
+// ---------- elements ----------
+const hook = mk('<div class="txt hook">اكتب اسم اللي<br>تريد تهديه…<br><span class="red">بالكومنت 👇</span></div>', 5);
+const ctx = mk('<div class="txt big">إيدين تعبت علينا…</div>', 5);
+const ctx2 = mk('<div class="txt mid">تستاهل عناية بهالشتا</div>', 5);
+const prom1 = mk('<div class="txt big">أتوفيا: <span style="font-size:70px">فيتامينات <span class="ltr">A · E · F</span></span></div>', 5);
+const prom2 = mk('<div class="txt mid">للإيدين والوجه والجسم، وللعائلة كلها</div>', 5);
+const prom3 = mk('<div class="txt small">الإكزيما والصدفية: راجع طبيب جلدية</div>', 5);
+const off1 = mk('<div class="txt big">باقة الشتاء</div>', 5);
+const off2 = mk('<div class="txt mid">غسول <span class="ltr">All Skin</span> + أتوفيا</div>', 5);
+const off3 = mk('<div class="txt price"><span class="nw">36,750 <small>د.ع</small></span><span class="ol">49,000</span></div>', 5);
+const off4 = mk('<div class="txt mid">منتجين = <span class="red">التوصيل ببلاش</span></div>', 5);
+const cta1 = mk('<div class="txt big">اكتب الاسم بالكومنت 👇</div>', 5);
+const cta2 = mk('<div class="txt mid">دز كلمة <span style="background:#B3202A;color:#fff;border-radius:14px;padding:0 18px">كرسمس</span> بالدايركت</div>', 5);
+const cta3 = mk('<div class="txt mid" style="font-size:50px">العرض لحد 31 كانون الأول</div>', 5);
+const cta4 = mk('<div class="txt mid" style="font-size:46px;font-weight:700">أو واتساب <span class="ltr">07741050454</span></div>', 5);
+
+const card = mk(`<div class="card"><div class="hole"></div><div class="to">إلى:</div><div class="line"></div>
+  ${NAMES.map((n, i) => `<div class="name" id="n${i}">${n}</div><div class="strike" id="s${i}"></div>`).join('')}</div>`, 3);
+const cardBack = mk('<div class="card"><div class="hole"></div><div class="back">تابعنا…<br>الهدايا مكملة لحد 31 الشهر</div></div>', 3);
+const pen = mk(`<svg width="90" height="520" viewBox="0 0 90 520"><g stroke="#13213D" stroke-width="5">
+  <path d="M45 500 L22 420 L68 420 Z" fill="#E8D9B9"/><path d="M45 500 L38 476 L52 476Z" fill="#1B2F54"/>
+  <rect x="18" y="60" width="54" height="362" rx="10" fill="#1B2F54"/><rect x="18" y="10" width="54" height="70" rx="12" fill="#22396a"/>
+  <rect x="58" y="24" width="12" height="150" rx="6" fill="#C9A24A"/></g></svg>`, 4);
+const atovia = mk(`<img class="pack" src="${PK('atovia')}">`, 2);
+const allskin = mk(`<img class="pack" style="height:660px" src="${PK('all-skin')}">`, 2);
+// ribbon: a red band across the lower part of the bottle (a prop over the pack) and a bow at its side
+const band = mk('<div style="width:300px;height:54px;background:#B3202A;border-top:4px solid #8d1820;border-bottom:4px solid #8d1820;box-shadow:0 4px 6px #0003"></div>', 3);
+const bow = mk(`<svg width="230" height="170" viewBox="0 0 230 170"><g stroke="#7c141b" stroke-width="5" fill="#C42630">
+  <path d="M115 85 C60 10 10 30 25 85 C10 140 60 160 115 85Z"/><path d="M115 85 C170 10 220 30 205 85 C220 140 170 160 115 85Z"/>
+  <path d="M100 95 L70 165 L95 150 L105 168Z"/><path d="M130 95 L160 165 L135 150 L125 168Z"/>
+  <circle cx="115" cy="85" r="22" fill="#B3202A"/></g></svg>`, 4);
+const sparks = [0, 1, 2].map(() => mk('<svg width="70" height="70" viewBox="0 0 40 40"><path d="M20 0C22 14 26 18 40 20C26 22 22 26 20 40C18 26 14 22 0 20C14 18 18 14 20 0Z" fill="#E2B85C"/></svg>', 6));
+
+// ---------- render ----------
+function render(t) {
+  for (const c of L.children) c.style.display = 'none';
+  const tq = q(t);
+  // hook + context: card big in centre
+  if (t < T_PROM) {
+    if (t < T_CTX) put(hook, { x: 540, y: 520 }, t);
+    else { put(ctx, { x: 540, y: 430, s: lin(t, T_CTX, .25) < 1 ? .9 + .1 * lin(t, T_CTX, .25) : 1, seed: 1 }, t); put(ctx2, { x: 540, y: 560, o: lin(t, T_CTX + .5, .1), seed: 2 }, t); }
+    put(card, { x: 540, y: 1120, r: -4, seed: 3, j: 2 }, t);
+    // names: write (reveal from the right), then strike
+    NAMES.forEach((_, i) => {
+      const n = document.getElementById('n' + i), s = document.getElementById('s' + i);
+      const w0 = NAME_T[i], wr = lin(t, w0, .5), st = i < 3 ? lin(t, w0 + .75, .17) : 0, gone = i < 3 && tq >= NAME_T[i + 1];
+      n.style.display = wr > 0 && !gone ? 'block' : 'none';
+      n.style.clipPath = `inset(0 0 0 ${(1 - wr) * 100}%)`;
+      s.style.display = st > 0 && !gone ? 'block' : 'none';
+      s.style.right = '250px'; s.style.width = (st * 330) + 'px';
+    });
+    // pen: rests on the card in the hook, then follows the writing tip
+    let px = 860, py = 1220, pr = 28;
+    const wi = NAME_T.findIndex((w, i) => t >= w && t < w + 0.95);
+    if (wi >= 0) { const k = t - NAME_T[wi]; const wr = clamp(k / .5); px = 760 - wr * 240 - (k > .75 ? (k - .75) * 900 : 0); py = 1060 + Math.sin(tq * 40) * 10; pr = 22; }
+    else if (t >= T_CTX) { px = 690; py = 1120; pr = 24; }
+    put(pen, { x: px, y: py, ax: .5, ay: .96, r: pr, seed: 4, j: 2 }, t);
+  }
+  // promise: Atovia steps in, ribbon wraps, bow + sparkle
+  if (t >= T_PROM && t < T_OFFER) {
+    put(prom1, { x: 540, y: 380, s: lin(t, T_PROM, .17) ? 1 : 0, seed: 5 }, t);
+    put(prom2, { x: 540, y: 510, o: lin(t, T_PROM + .6, .1), seed: 6 }, t);
+    put(prom3, { x: 540, y: 610, o: lin(t, T_PROM + 1.2, .1), seed: 7 }, t);
+    const inX = ease(lin(t, T_PROM, .75));
+    put(atovia, { x: 540 + (1 - inX) * 700, y: 1420, ay: 1, seed: 8, j: 2 }, t);
+    const rb = lin(t, T_PROM + 1.2, .6);
+    if (rb > 0) { put(band, { x: 540, y: 1300, seed: 9, j: 1.5 }, t); band.style.clipPath = `inset(0 ${(1 - rb) * 100}% 0 0)`; }
+    if (q(t) >= T_PROM + 1.9) put(bow, { x: 680, y: 1290, r: 12, s: lin(t, T_PROM + 1.9, .25) < 1 ? .6 + .4 * lin(t, T_PROM + 1.9, .25) : 1, seed: 10 }, t);
+    put(card, { x: 200, y: 1480, r: -10, s: .42, seed: 3, j: 2 }, t);
+    showName(3);
+    sparkle(t, T_PROM + 2.4, 680, 1250);
+  }
+  // offer: All Skin joins
+  if (t >= T_OFFER && t < T_TEASE) {
+    put(off1, { x: 540, y: 330, seed: 11 }, t);
+    put(off2, { x: 540, y: 440, o: lin(t, T_OFFER + .3, .1), seed: 12 }, t);
+    put(off3, { x: 540, y: 555, o: lin(t, T_OFFER + 1.5, .1), seed: 13 }, t);
+    put(off4, { x: 540, y: 665, o: lin(t, T_OFFER + 2.2, .1), seed: 14 }, t);
+    const inX = ease(lin(t, T_OFFER, .6));
+    put(atovia, { x: 540 + inX * 170, y: 1420, ay: 1, seed: 8, j: 2 }, t);
+    put(band, { x: 540 + inX * 170, y: 1300, seed: 9, j: 1.5 }, t); band.style.clipPath = 'none';
+    put(bow, { x: 680 + inX * 170, y: 1290, r: 12, seed: 10 }, t);
+    put(allskin, { x: 330 - (1 - inX) * 700, y: 1420, ay: 1, seed: 15, j: 2 }, t);
+    put(card, { x: 540, y: 1500, r: -6, s: .42, seed: 3, j: 2 }, t);
+    showName(3);
+  }
+  // tease: the card flips to its back
+  if (t >= T_TEASE && t < T_CTA) {
+    const f = lin(t, T_TEASE, .5); // 0..1 ; front until .5, back after
+    const sx = Math.abs(Math.cos(f * Math.PI));
+    if (f < .5) { put(card, { x: 540, y: 1050, r: -3, seed: 3 }, t); card.style.transform += ` scaleX(${sx})`; showName(3); }
+    else { put(cardBack, { x: 540, y: 1050, r: -3, seed: 16 }, t); cardBack.style.transform += ` scaleX(${sx})`; }
+  }
+  // CTA: wrapped bundle + the card pointing to the comments
+  if (t >= T_CTA) {
+    put(cta1, { x: 540, y: 380, s: lin(t, T_CTA, .17) ? 1 : 0, seed: 17 }, t);
+    put(cta2, { x: 540, y: 520, o: lin(t, T_CTA + .4, .1), seed: 18 }, t);
+    put(cta3, { x: 540, y: 630, o: lin(t, T_CTA + .7, .1), seed: 19 }, t);
+    put(cta4, { x: 540, y: 720, o: lin(t, T_CTA + .9, .1), seed: 20 }, t);
+    put(atovia, { x: 710, y: 1420, ay: 1, seed: 8, j: 2 }, t);
+    put(band, { x: 710, y: 1300, seed: 9, j: 1.5 }, t); band.style.clipPath = 'none';
+    put(bow, { x: 850, y: 1290, r: 12, seed: 10 }, t);
+    put(allskin, { x: 330, y: 1420, ay: 1, seed: 15, j: 2 }, t);
+    put(card, { x: 540, y: 1500, r: -6, s: .42, seed: 3, j: 2 }, t);
+    showName(-1); // blank "إلى:" — the viewer writes the name
+    sparkle(t, T_CTA + .8, 850, 1250);
+  }
+}
+function showName(k) { NAMES.forEach((_, i) => { const n = document.getElementById('n' + i), s = document.getElementById('s' + i);
+  n.style.display = i === k ? 'block' : 'none'; n.style.clipPath = 'none'; s.style.display = 'none'; }); }
+function sparkle(t, t0, x, y) {
+  const k = q(t) - t0; if (k < 0 || k > .8) return;
+  sparks.forEach((s, i) => { const a = i * 2.1 + .5; put(s, { x: x + Math.cos(a) * 140 * (.4 + k), y: y + Math.sin(a) * 110 * (.4 + k), s: Math.sin(k / .8 * Math.PI), seed: 30 + i, j: 0 }, t); });
+}
+window.render = render; window.EVENTS = EVENTS; window.DUR = DUR; window.FPS = FPS;
+render(0);
+</script>
+</body>
+</html>
