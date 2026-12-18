@@ -4,4 +4,4 @@
 set -e; cd "$(dirname "$0")"
 python3 mix.py
 node render.mjs out/video.mp4 30 24
-FPS=30 sh ../rozex-plus-film/tools/master.sh out/video.mp4 out/mix.wav via-nail.mp4
+FPS=30 LIM=0.7 sh ../rozex-plus-film/tools/master.sh out/video.mp4 out/mix.wav via-nail.mp4
