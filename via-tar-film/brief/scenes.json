@@ -1,0 +1,84 @@
+{
+  "title": "القشرة مو وسخ (Via-TAR)",
+  "duration": 28,
+  "spec": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "rtl": true,
+    "font": "DIN Next Arabic",
+    "safe_zone": "keep face/text/product inside the middle 60% of the frame",
+    "rules": [
+      "first frame = the hook, with motion in frame 0, no logo/greeting intro",
+      "real product photos + real Dermavia/Viapecia logo from project files only",
+      "no result timelines, no 'final cure', no guaranteed results",
+      "WhatsApp number written without spaces: 07741050454"
+    ]
+  },
+  "assets_needed": [
+    "real product photo: Via-TAR Shampoo (فياپيشيا)",
+    "real Dermavia / Viapecia logo (project files)"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 3,
+      "voiceover": "القشرة اللي ترجعلك كل شتا… مو وسخ.",
+      "on_screen_text": "القشرة مو وسخ 🙅",
+      "visual": "كتف جاكيت أسود مقرب، قشور بيضا تنزل (جسيمات CSS/SVG).",
+      "motion": "قشور تنزل بإيقاع سريع + زوم خفيف",
+      "sfx": "whoosh"
+    },
+    {
+      "id": 2,
+      "start": 3,
+      "end": 8,
+      "voiceover": "الغلط الأول: تفرك الشامبو ثواني وتشطف. الفروة تحتاج مساج دقايق.",
+      "on_screen_text": "غلط ١: شطف سريع ⏱️",
+      "visual": "ساعة رقمية تعد 5 ثواني بعدين علامة ❌، وبعدها يد تمسج فروة بالرغوة.",
+      "motion": "الرقم يقفز، ❌ تختم",
+      "sfx": "pop"
+    },
+    {
+      "id": 3,
+      "start": 8,
+      "end": 13,
+      "voiceover": "الغلط الثاني: تبدل شامبوات عادية، والقشرة المزمنة تحتاج مكونات تشتغل على السبب.",
+      "on_screen_text": "غلط ٢: شامبو عادي لمشكلة مزمنة",
+      "visual": "3 عبوات شامبو عادي تنشطب وحدة ورا وحدة.",
+      "motion": "شطب بخط أحمر",
+      "sfx": "swipe"
+    },
+    {
+      "id": 4,
+      "start": 13,
+      "end": 19,
+      "voiceover": "فياتار من فياپيشيا: كول تار، سلفر، ساليسيليك، وتي تري.",
+      "on_screen_text": "Coal Tar · Sulfur · Salicylic Acid · Tea Tree Oil",
+      "visual": "عبوة Via-TAR الحقيقية بالنص، 4 مكونات تطلع حواليها وحدة ورا وحدة.",
+      "motion": "كل مكون يطلع كل ثانية ونص",
+      "sfx": "ding"
+    },
+    {
+      "id": 5,
+      "start": 19,
+      "end": 24,
+      "voiceover": "على فروة مبللة، مساج ثلاث لخمس دقايق، مرتين لثلاث بالأسبوع لمدة أربع أسابيع، وبعدها مرة بالأسبوع.",
+      "on_screen_text": "فروة مبللة · مساج 3–5 دقايق · 2–3 مرات بالأسبوع (4 أسابيع) ثم مرة",
+      "visual": "رسم بسيط: رأس + أصابع تمسج، تقويم صغير 4 مربعات ثم مربع واحد.",
+      "motion": "المربعات تتعبى",
+      "sfx": "click"
+    },
+    {
+      "id": 6,
+      "start": 24,
+      "end": 28,
+      "voiceover": "ابعثه لصاحبك صاحب الجاكيت الأسود 😅",
+      "on_screen_text": "القشرة الشديدة أو الحكة: راجع طبيب جلدية · واتساب 07741050454",
+      "visual": "العبوة + زر 'ابعثه' + رقم الواتساب بخط صغير.",
+      "motion": "الجاكيت يرجع بآخر فريم نظيف (loop)",
+      "sfx": "pop"
+    }
+  ]
+}

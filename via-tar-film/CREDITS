@@ -1,0 +1,14 @@
+Via-TAR — «القشرة مو وسخ» (28 s, 1080×1920, 24 fps, Instagram Reel). Made for Viapecia / Dermavia.
+Brief: Reel-1-Dandruff package (brief/), claims-edited per COMPLIANCE.md.
+
+PICTURES
+- ref/via-tar-pack.png, ref/viapecia-logo.png: Viapecia's own product photo and logo (supplied by the client).
+- Jacket, flakes, timer, head, bottles, icons and calendar are drawn by the code in index.html. No AI images, no stock.
+
+FONTS (SIL Open Font License 1.1, fonts/OFL.txt)
+- IBM Plex Sans Arabic (Bold, SemiBold, Medium), IBM Corp. https://github.com/google/fonts/tree/main/ofl/ibmplexsansarabic
+  (stands in for DIN Next Arabic, named in the brief, which is a paid font)
+
+SOUND
+- Original beat and all sound effects synthesised in mix.py (with the Lemo-Opuscar library's core/audio/sfx.py). No samples.
+- Rendered with the Lemo-Opuscar page renderer (github.com/lemomo-ai/lemo-opuscar).
