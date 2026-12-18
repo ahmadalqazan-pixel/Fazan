@@ -73,7 +73,7 @@ function hilite(x0, x1, y, h, p, a = 0.75) {   // yellow highlighter band drawn 
 function slot(i, cx, cy, s, sc) {
   ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
   const im = IMG[i];
-  if (im) { const k = Math.min(s / im.width, s / im.height); ctx.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); }
+  if (im) { const k = Math.min(s * 1.35 / im.width, s * 1.05 / im.height); /* pairs are wider than tall */ ctx.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); }
   else { ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#b9bdc6'; ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.setLineDash([]);
     ctx.font = '600 26px Cairo'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#9aa0aa'; ctx.fillText('صورة الباقة', 0, 10); }
   ctx.restore();
@@ -131,7 +131,7 @@ function row(i, t) {
   }
   // product photo
   const ip = back((lt - 0.4) / 0.5);
-  if (ip > 0) slot(i, PX + 150, y + 100, 170, ip * (active ? 1 + 0.03 * Math.sin(lt * 3) : 1));
+  if (ip > 0) slot(i, PX + 160, y + 100, 180, ip * (active ? 1 + 0.03 * Math.sin(lt * 3) : 1));
 }
 
 function finale(t) {
