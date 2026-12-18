@@ -8,7 +8,7 @@ html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
 <script>
 // «اختار باقتك بـ10 ثواني» — 27 s, 1080×1920, 30 fps. One function draw(t) paints frame t; render.mjs steps it.
 // Text follows brief/scenes.json. Product photos: assets/b1..b4.png; a missing one shows a dashed slot.
-const W = 1080, H = 1920, DUR = 27;
+const W = 1080, H = 1920, q = new URLSearchParams(location.search), TRAILER = q.has('trailer'), DUR = TRAILER ? 8 : 27;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const INK = '#1f2430', GREY = '#8a8f99', RED = '#d6362f', YEL = '#ffe14d', GREEN = '#1f8a4c';
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -143,6 +143,7 @@ function finale(t) {
   ctx.strokeRect(-bw / 2, -bh / 2, bw, bh); ctx.lineWidth = 3; ctx.strokeRect(-bw / 2 + 12, -bh / 2 + 12, bw - 24, bh - 24);
   ctx.fillStyle = GREEN; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.font = '900 58px Cairo'; ctx.fillText('منتجين = توصيل ببلاش 🚚', 0, 22);
   ctx.restore();
+  if (TRAILER) return;   // the trailer puts its own line under the paper
   const f2 = clamp((lt - 0.6) / 0.4), f1 = clamp((lt - 1.2) / 0.4);
   ctx.textAlign = 'center'; ctx.direction = 'rtl';
   ctx.globalAlpha = f1; ctx.fillStyle = '#fff'; ctx.font = '800 44px Cairo'; ctx.fillText('⏳ العرض لحد 31 كانون الأول', W / 2, PY + PH + 125);
@@ -164,7 +165,23 @@ function draw(t) {
   }
   ctx.restore();
 }
-window.draw = draw; window.ready = ready;
-const q = new URLSearchParams(location.search);
-ready.then(() => { if (q.has('t')) draw(+q.get('t')); else { const t0 = performance.now(); (function loop() { draw(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })(); } });
+const drawReel = draw;   // `draw` is a window property and gets replaced below
+// trailer (brief/trailer.md): 0-3 hook as in the reel · 3-6 rows 1-2 at 2.5× · 6-8 the stamp; a pill under the paper
+function banner(lt, str) {
+  const a = back(lt / 0.35); if (a <= 0) return;
+  ctx.save(); ctx.translate(W / 2, PY + PH + 110); ctx.scale(a, a);
+  ctx.font = '900 48px Cairo'; ctx.direction = 'rtl'; ctx.textAlign = 'center';
+  const w = ctx.measureText(str).width + 80; ctx.fillStyle = YEL;
+  ctx.beginPath(); ctx.roundRect(-w / 2, -50, w, 100, 50); ctx.fill(); ctx.fillStyle = INK; ctx.fillText(str, 0, 17); ctx.restore();
+}
+function drawTrailer(T) {
+  if (T < 3) drawReel(T);
+  else if (T < 6) { drawReel(3 + (T - 3) * 2.5); banner(T - 3.1, 'الجواب بالريل الكامل 👀'); }
+  else { drawReel(23 + (T - 6)); banner(T - 6.6, 'تابعنا · الريل الكامل بالبروفايل'); }
+  const c = Math.min(Math.abs(T - 3), Math.abs(T - 6));   // white flash on the two cuts
+  if (c < 0.07) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,255,255,${0.7 * (1 - c / 0.07)})`; ctx.fillRect(0, 0, W, H); }
+}
+window.draw = TRAILER ? drawTrailer : draw; window.ready = ready;
+const drawAt = window.draw;
+ready.then(() => { if (q.has('t')) drawAt(+q.get('t')); else { const t0 = performance.now(); (function loop() { drawAt(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })(); } });
 </script></body></html>
