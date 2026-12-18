@@ -1,0 +1,82 @@
+{
+  "title": "لا تعصر الحبة! (Rozex Plus)",
+  "duration": 28,
+  "spec": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "rtl": true,
+    "font": "DIN Next Arabic",
+    "safe_zone": "keep face/text/product inside the middle 60% of the frame",
+    "rules": [
+      "first frame = the hook, with motion in frame 0, no logo/greeting intro",
+      "real product photos + real Dermavia/Viapecia logo from project files only",
+      "no result timelines, no 'final cure', no guaranteed results",
+      "WhatsApp number written without spaces: 07741050454"
+    ]
+  },
+  "assets_needed": [
+    "real product photo: Face Cleansing Gel Anti-Acne",
+    "real product photo: Rozex Plus Cream",
+    "real Dermavia / Viapecia logo (project files)"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 3,
+      "voiceover": "لا تعصرها!",
+      "on_screen_text": "لا تعصرها! 🛑",
+      "visual": "أصبع يقترب من حبة بلقطة مقربة ويتجمد، ختم ❌.",
+      "motion": "تجميد فريم + ختم",
+      "sfx": "freeze"
+    },
+    {
+      "id": 2,
+      "start": 3,
+      "end": 9,
+      "voiceover": "العصر يضغط على البشرة ويهيّجها، وممكن يخلّي المنظر أسوأ من الحبة نفسها.",
+      "on_screen_text": "العصر يهيّج البشرة ويخلّي المنظر أسوأ",
+      "visual": "مقطع عرضي مرسوم بـ SVG: أصابع تضغط على المسامة وسهم لتحت، والبشرة حواليها تحمرّ.",
+      "motion": "السهم ينزل ببطء",
+      "sfx": "whoosh"
+    },
+    {
+      "id": 3,
+      "start": 9,
+      "end": 16,
+      "voiceover": "بدل العصر: روزكس بلس، أزيليك أسيد، تي تري، سلفر وهيالورونيك. يساعد يشدّ مظهر المسامات وينظّم لون البشرة.",
+      "on_screen_text": "Rozex Plus · Azelaic Acid · Tea Tree Oil · Sulphur · Hyaluronic Acid · يساعد يشدّ مظهر المسامات وينظّم لون البشرة",
+      "visual": "عبوة Rozex Plus الحقيقية، والمكونات الأربعة تطلع منها ببطاقات (أسماء بس، بدون أشرار).",
+      "motion": "كل مكون يطلع ببطاقة",
+      "sfx": "pop"
+    },
+    {
+      "id": 4,
+      "start": 16,
+      "end": 22,
+      "voiceover": "الروتين سهل: غسول Anti-Acne، وبعده روزكس بلس، حسب إرشادات العبوة.",
+      "on_screen_text": "غسول Anti-Acne ← Rozex Plus · حسب إرشادات العبوة",
+      "visual": "عبوة الغسول بعدين عبوة الكريم، سهم بينهم.",
+      "motion": "سهم بين العبوتين",
+      "sfx": "click"
+    },
+    {
+      "id": 5,
+      "start": 22,
+      "end": 28,
+      "voiceover": "ابعثها لصديقك اللي ما يبطل يعصر. اطلب منتجين والتوصيل ببلاش، عالواتساب.",
+      "on_screen_text": "ابعثها 📩 · اطلب منتجين والتوصيل ببلاش · واتساب 07741050454 · للحبوب الشديدة: راجع طبيب جلدية",
+      "visual": "إيد ترجع للخلف ببطء + عبوتين ثابتتين + رقم الواتساب.",
+      "motion": "loop للأصبع اللي يبتعد",
+      "sfx": "pop"
+    }
+  ],
+  "variant_b_pharmacy": {
+    "note": "Pharmacy-first version: replaces scene 5 only (22-28). No WhatsApp, no delivery wording.",
+    "replaces_scene_id": 5,
+    "voiceover": "ابعثها لصديقك اللي ما يبطل يعصر. اسأل الصيدلاني عن روزكس بلس، متوفر بالصيدليات.",
+    "on_screen_text": "ابعثها 📩 · اسأل الصيدلاني عن Rozex Plus · متوفر بالصيدليات · للحبوب الشديدة: راجع طبيب جلدية",
+    "visual": "إيد ترجع للخلف ببطء + عبوتين ثابتتين (بدون رقم واتساب)."
+  }
+}
