@@ -1,0 +1,170 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Reel 3 · اختار باقتك</title>
+<style>
+@font-face{font-family:Cairo;src:url(fonts/Cairo.ttf);font-weight:200 1000;font-display:block}
+@font-face{font-family:Ruqaa;src:url(fonts/ArefRuqaa-Bold.ttf);font-display:block}
+html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// «اختار باقتك بـ10 ثواني» — 27 s, 1080×1920, 30 fps. One function draw(t) paints frame t; render.mjs steps it.
+// Text follows brief/scenes.json. Product photos: assets/b1..b4.png; a missing one shows a dashed slot.
+const W = 1080, H = 1920, DUR = 27;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const INK = '#1f2430', GREY = '#8a8f99', RED = '#d6362f', YEL = '#ffe14d', GREEN = '#1f8a4c';
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const back = x => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+const ROWS = [
+  { t: 3,  label: 'حبوب ودهون',    prods: 'Anti-Acne + Rozex Plus',   now: '39,750', was: '53,000' },
+  { t: 8,  label: 'بقع وتصبغات',   prods: 'All Skin + Dark Spots',    now: '35,250', was: '47,000' },
+  { t: 13, label: 'جفاف الشتا',    prods: 'All Skin + Atovia',        now: '36,750', was: '49,000' },
+  { t: 18, label: 'تساقط الشعر',   prods: 'Viapecia شامبو + سبراي',   now: '42,000', was: '56,000' },
+];
+const IMG = [];
+const ready = Promise.all([document.fonts.load('900 60px Cairo'), document.fonts.load('60px Ruqaa'),
+  ...ROWS.map((_, i) => new Promise(r => { const im = new Image(); im.onload = () => { IMG[i] = im; r(); }; im.onerror = r; im.src = `assets/b${i + 1}.png`; }))]);
+
+// paper geometry
+const PX = 90, PY = 100, PW = 900, PH = 1260, ROT = -0.012;
+const RH = 205;
+
+function table() {
+  const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#6b4a33'); g.addColorStop(1, '#3e2a1d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 0.08; ctx.strokeStyle = '#000';
+  for (let i = 0; i < 60; i++) { ctx.lineWidth = 1 + (i * 7 % 5); ctx.beginPath(); const y = i * 34 + (i * 13 % 9);
+    ctx.moveTo(0, y); ctx.bezierCurveTo(300, y + 10, 700, y - 12, W, y + 6); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+}
+function paper() {
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = '#fdfcf8'; ctx.fillRect(PX, PY, PW, PH); ctx.restore();
+  ctx.strokeStyle = 'rgba(80,140,220,.18)'; ctx.lineWidth = 2;   // faint ruled lines
+  for (let y = PY + 90; y < PY + PH - 20; y += 57) { ctx.beginPath(); ctx.moveTo(PX + 30, y); ctx.lineTo(PX + PW - 30, y); ctx.stroke(); }
+}
+// marker: a highlighter pen whose tip sits at (x,y)
+function marker(x, y, a = 1) {
+  if (a <= 0) return;
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(-0.55);
+  ctx.fillStyle = '#2b2b2b'; ctx.fillRect(-6, 0, 12, 22);
+  ctx.fillStyle = YEL; ctx.fillRect(-16, 22, 32, 40);
+  ctx.fillStyle = '#f5f5f5'; ctx.fillRect(-20, 62, 40, 200);
+  ctx.fillStyle = '#e8c400'; ctx.fillRect(-20, 120, 40, 18);
+  ctx.restore();
+}
+// reveal text right-to-left: p 0..1, returns x of the reveal edge
+function rtlText(str, x, y, font, color, p, align = 'right') {
+  ctx.font = font; ctx.direction = 'rtl'; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+  const w = ctx.measureText(str).width, right = align === 'right' ? x : x + w / 2, edge = right - w * clamp(p);
+  ctx.save(); ctx.beginPath(); ctx.rect(edge, y - 200, right - edge + 4, 300); ctx.clip();
+  ctx.fillStyle = color; ctx.fillText(str, x, y); ctx.restore();
+  return { edge, w, right };
+}
+function ltr(str, x, y, font, color, align = 'left') {
+  ctx.font = font; ctx.direction = 'ltr'; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(str, x, y);
+  return ctx.measureText(str).width;
+}
+function hilite(x0, x1, y, h, p, a = 0.75) {   // yellow highlighter band drawn right→left
+  if (p <= 0) return; const xr = x1, xl = x1 - (x1 - x0) * clamp(p);
+  ctx.save(); ctx.globalAlpha = a; ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = YEL;
+  ctx.beginPath(); ctx.moveTo(xr, y - h / 2 + 4); ctx.lineTo(xl, y - h / 2); ctx.lineTo(xl + 6, y + h / 2); ctx.lineTo(xr, y + h / 2 - 3); ctx.fill(); ctx.restore();
+}
+function slot(i, cx, cy, s, sc) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+  const im = IMG[i];
+  if (im) { const k = Math.min(s / im.width, s / im.height); ctx.drawImage(im, -im.width * k / 2, -im.height * k / 2, im.width * k, im.height * k); }
+  else { ctx.setLineDash([12, 10]); ctx.lineWidth = 4; ctx.strokeStyle = '#b9bdc6'; ctx.strokeRect(-s / 2, -s / 2, s, s); ctx.setLineDash([]);
+    ctx.font = '600 26px Cairo'; ctx.direction = 'rtl'; ctx.textAlign = 'center'; ctx.fillStyle = '#9aa0aa'; ctx.fillText('صورة الباقة', 0, 10); }
+  ctx.restore();
+}
+
+function title(t) {
+  const p = ease(t / 1.4 + 0.12);                    // already moving on frame 0
+  hilite(PX + 330, PX + PW - 50, PY + 112, 78, p);
+  const r = rtlText('اختار باقتك بـ10 ثواني 📝', PX + PW - 60, PY + 135, '72px Ruqaa', INK, p);
+  marker(r.edge, PY + 128, 1 - clamp((t - 1.5) / 0.4));
+  // 25% badge
+  const b = back((t - 1.5) / 0.5);
+  if (b > 0) { ctx.save(); ctx.translate(PX + 175, PY + 120); ctx.rotate(-0.18); ctx.scale(b, b);
+    ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(0, 0, 92, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.font = '800 32px Cairo'; ctx.fillText('خصم', 0, -16);
+    ctx.font = '900 56px Cairo'; ctx.direction = 'ltr'; ctx.fillText('25%', 0, 42); ctx.restore(); }
+  // sub line
+  const s = clamp((t - 1.9) / 0.5);
+  ctx.globalAlpha = s; rtlText('على كل منتجات ديرمافيا وفياپيشيا', PX + PW - 60, PY + 215, '700 36px Cairo', GREY, 1); ctx.globalAlpha = 1;
+}
+
+function row(i, t) {
+  const R = ROWS[i], lt = t - R.t; if (lt < 0) return;
+  const y = PY + 250 + i * RH, right = PX + PW - 60;
+  const active = t < (ROWS[i + 1]?.t ?? 23);
+  // separator
+  ctx.strokeStyle = '#e3e1da'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(PX + 40, y + RH - 20); ctx.lineTo(PX + PW - 40, y + RH - 20); ctx.stroke();
+  // number bubble
+  const nb = back(lt / 0.35);
+  ctx.save(); ctx.translate(right - 26, y + 62); ctx.scale(nb, nb); ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(0, 0, 28, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '900 34px Cairo'; ctx.textAlign = 'center'; ctx.direction = 'ltr'; ctx.fillText(String(i + 1), 0, 12); ctx.restore();
+  // label written by marker
+  const p = ease((lt - 0.1) / 0.8);
+  if (active) hilite(right - 420, right - 70, y + 56, 64, ease((lt - 0.1) / 0.8));
+  const r = rtlText(R.label, right - 72, y + 78, '900 60px Cairo', INK, p);
+  marker(r.edge, y + 70, active ? 1 - clamp((lt - 1.0) / 0.3) : 0);
+  // products line
+  const q = clamp((lt - 0.8) / 0.4); ctx.globalAlpha = q;
+  ctx.font = '600 30px Cairo'; ctx.direction = 'rtl'; ctx.textAlign = 'right'; ctx.fillStyle = GREY; ctx.fillText(R.prods, right - 72, y + 125);
+  ctx.globalAlpha = 1;
+  // price: ← new   بدل old (struck)
+  const pp = back((lt - 1.1) / 0.45);
+  if (pp > 0) {   // RTL cursor: ←  new price  بدل  old (struck)
+    ctx.save(); ctx.translate(right - 72, y + 185); ctx.scale(pp, pp); ctx.textAlign = 'right';
+    let x = 0;
+    ctx.direction = 'ltr'; ctx.font = '800 44px Cairo'; ctx.fillStyle = INK; ctx.fillText('←', x, -8); x -= ctx.measureText('←').width + 14;
+    ctx.font = '900 62px Cairo'; ctx.fillStyle = RED; ctx.fillText(R.now, x, 0); x -= ctx.measureText(R.now).width + 22;
+    ctx.globalAlpha = clamp((lt - 1.5) / 0.3); ctx.font = '700 32px Cairo'; ctx.fillStyle = GREY;
+    ctx.direction = 'rtl'; ctx.fillText('بدل', x, -6); x -= ctx.measureText('بدل').width + 10;
+    ctx.direction = 'ltr'; const wo = ctx.measureText(R.was).width; ctx.fillText(R.was, x, -6);
+    ctx.globalAlpha = 1;
+    const sk = ease((lt - 1.8) / 0.3);
+    if (sk > 0) { ctx.strokeStyle = RED; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - wo - 4, -14); ctx.lineTo(x - wo - 4 + (wo + 8) * sk, -18); ctx.stroke(); }
+    ctx.restore();
+  }
+  // product photo
+  const ip = back((lt - 0.4) / 0.5);
+  if (ip > 0) slot(i, PX + 150, y + 100, 170, ip * (active ? 1 + 0.03 * Math.sin(lt * 3) : 1));
+}
+
+function finale(t) {
+  const lt = t - 23; if (lt < 0) return;
+  const s = lt < 0.25 ? 2.2 - 1.2 * (lt / 0.25) : 1, a = clamp(lt / 0.15);
+  ctx.save(); ctx.translate(W / 2, PY + PH - 95); ctx.rotate(-0.05); ctx.scale(s, s); ctx.globalAlpha = a;
+  ctx.strokeStyle = GREEN; ctx.lineWidth = 9; const bw = 680, bh = 136;
+  ctx.fillStyle = '#eef7f0'; ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+  ctx.strokeRect(-bw / 2, -bh / 2, bw, bh); ctx.lineWidth = 3; ctx.strokeRect(-bw / 2 + 12, -bh / 2 + 12, bw - 24, bh - 24);
+  ctx.fillStyle = GREEN; ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.font = '900 58px Cairo'; ctx.fillText('منتجين = توصيل ببلاش 🚚', 0, 22);
+  ctx.restore();
+  const f2 = clamp((lt - 0.6) / 0.4), f1 = clamp((lt - 1.2) / 0.4);
+  ctx.textAlign = 'center'; ctx.direction = 'rtl';
+  ctx.globalAlpha = f1; ctx.fillStyle = '#fff'; ctx.font = '800 44px Cairo'; ctx.fillText('⏳ العرض لحد 31 كانون الأول', W / 2, PY + PH + 125);
+  ctx.globalAlpha = f2; ctx.font = '900 46px Cairo'; ctx.fillStyle = YEL; ctx.fillText('📩 دزها لصاحبك اللي ينطر العرض', W / 2, PY + PH + 62);
+  ctx.globalAlpha = clamp((lt - 1.8) / 0.4); ctx.fillStyle = '#fff'; ctx.font = '800 40px Cairo';
+  ctx.fillText('واتساب 07741050454', W / 2, PY + PH + 178);
+  ctx.globalAlpha = 1;
+}
+
+function draw(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // stamp impact shake
+  const st = t - 23.25, sh = st > 0 && st < 0.25 ? 10 * (1 - st / 0.25) * Math.sin(st * 90) : 0;
+  table();
+  ctx.save(); ctx.translate(W / 2 + sh, H / 2); ctx.rotate(ROT); ctx.translate(-W / 2, -H / 2);
+  paper(); title(t); for (let i = 0; i < 4; i++) row(i, t);
+  if (t >= 23) { // CTA band sits on the paper; draw finale inside paper space
+    finale(t);
+  }
+  ctx.restore();
+}
+window.draw = draw; window.ready = ready;
+const q = new URLSearchParams(location.search);
+ready.then(() => { if (q.has('t')) draw(+q.get('t')); else { const t0 = performance.now(); (function loop() { draw(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })(); } });
+</script></body></html>

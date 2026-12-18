@@ -1,0 +1,87 @@
+{
+  "title": "اختار باقتك بـ10 ثواني (عرض الكرسمس)",
+  "duration": 27,
+  "spec": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "rtl": true,
+    "font": "DIN Next Arabic",
+    "safe_zone": "keep face/text/product inside the middle 60% of the frame",
+    "rules": [
+      "first frame = the hook, with motion in frame 0, no logo/greeting intro",
+      "real product photos + real Dermavia/Viapecia logo from project files only",
+      "no result timelines, no 'final cure', no guaranteed results",
+      "WhatsApp number written without spaces: 07741050454"
+    ]
+  },
+  "assets_needed": [
+    "real product photo: Rozex Plus + Anti-Acne Gel",
+    "real product photo: Dark Spots + All Skin Gel",
+    "real product photo: Atovia + All Skin Gel",
+    "real product photo: Hair Loss Shampoo + Spray",
+    "real Dermavia / Viapecia logo (project files)"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 3,
+      "voiceover": "اختار باقتك بعشر ثواني. خصم خمسة وعشرين بالمية على كل المنتجات.",
+      "on_screen_text": "اختار باقتك بـ10 ثواني 📝 · خصم 25%",
+      "visual": "ورقة A4 بيضا على طاولة من فوق، يد تخط العنوان بقلم أصفر.",
+      "motion": "القلم يخط بحركة سريعة",
+      "sfx": "pen"
+    },
+    {
+      "id": 2,
+      "start": 3,
+      "end": 8,
+      "voiceover": "حبوب ودهون: غسول Anti-Acne وروزكس بلس، تسعة وثلاثين ألف وسبعمية وخمسين.",
+      "on_screen_text": "حبوب ودهون ← 39,750 بدل 53,000",
+      "visual": "سطر على الورقة + صورة العبوتين الحقيقيتين.",
+      "motion": "السطر ينكتب والعبوتين تدخل",
+      "sfx": "click"
+    },
+    {
+      "id": 3,
+      "start": 8,
+      "end": 13,
+      "voiceover": "بقع وتصبغات: غسول All Skin ودارك سبوتس، خمسة وثلاثين ألف ومئتين وخمسين.",
+      "on_screen_text": "بقع وتصبغات ← 35,250 بدل 47,000",
+      "visual": "سطر ثاني + صورة العبوتين الحقيقيتين.",
+      "motion": "نفس الإيقاع",
+      "sfx": "click"
+    },
+    {
+      "id": 4,
+      "start": 13,
+      "end": 18,
+      "voiceover": "جفاف الشتا: غسول All Skin وأتوفيا، ستة وثلاثين ألف وسبعمية وخمسين.",
+      "on_screen_text": "جفاف الشتا ← 36,750 بدل 49,000",
+      "visual": "سطر ثالث + صورة العبوتين الحقيقيتين.",
+      "motion": "نفس الإيقاع",
+      "sfx": "click"
+    },
+    {
+      "id": 5,
+      "start": 18,
+      "end": 23,
+      "voiceover": "تساقط الشعر: شامبو وسبراي فياپيشيا، اثنين وأربعين ألف.",
+      "on_screen_text": "تساقط الشعر ← 42,000 بدل 56,000",
+      "visual": "سطر رابع + صورة العبوتين الحقيقيتين.",
+      "motion": "نفس الإيقاع",
+      "sfx": "click"
+    },
+    {
+      "id": 6,
+      "start": 23,
+      "end": 27,
+      "voiceover": "كل باقة منتجين، يعني التوصيل ببلاش لكل المحافظات ويوصل خلال يوم. العرض لحد واحد وثلاثين كانون الأول. دزها لصاحبك اللي ينطر العرض.",
+      "on_screen_text": "منتجين = توصيل ببلاش 🚚 · لحد 31 كانون الأول · واتساب 07741050454",
+      "visual": "ختم 'منتجين = توصيل ببلاش' على آخر الورقة.",
+      "motion": "ختم + عد تنازلي صغير للتاريخ",
+      "sfx": "stamp"
+    }
+  ]
+}
