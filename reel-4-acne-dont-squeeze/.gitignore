@@ -1,0 +1,6 @@
+build/still_*
+build/silent_*
+build/mix_*
+build/sheet.png
+build/*.mp3
+build/*_t.wav
