@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ar"><head><meta charset="utf-8">
+<!-- «ملف القضية #09: ليش البقعة ترجع؟» · Halftone Dossier · 1080×1920 · 30 fps · page contract: READY, render(t), DUR, EV, TEXTS -->
+<style>
+@font-face{font-family:Kufi;src:url(fonts/NotoKufiArabic.ttf);font-weight:100 900;font-display:block}
+@font-face{font-family:Cairo;src:url(fonts/Cairo.ttf);font-weight:200 1000;font-display:block}
+:root{--paper:#F1E4C8;--ink:#1D2740;--mus:#E9B03B;--red:#D33A2C;--grn:#2F8F5B;--sky:#5FA8D3;--card:#FBF3E1}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+canvas{position:absolute;left:0;top:0}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:540px 900px}
+#paper{mix-blend-mode:multiply;z-index:5}
+#fx{z-index:6}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:7}
+.sc{position:absolute;inset:0;display:none}
+.a{position:absolute}
+.h{font-family:Kufi;font-weight:900;color:var(--ink);direction:rtl;white-space:nowrap;text-align:center;line-height:1.25;text-shadow:9px 9px 0 var(--mus)}
+.w{display:inline-block}
+.cap{font-family:Kufi;font-weight:800;font-size:50px;color:var(--paper);background:var(--ink);border-radius:60px;padding:14px 44px 22px;
+  box-shadow:10px 10px 0 var(--sky);white-space:nowrap;direction:rtl}
+.cap b{color:var(--mus);font-weight:900}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:Cairo;font-weight:900}
+.stamp{font-family:Kufi;font-weight:900;border:9px solid currentColor;outline:5px solid currentColor;outline-offset:9px;border-radius:22px;
+  padding:4px 36px 18px;white-space:nowrap;direction:rtl;filter:url(#ink);opacity:0}
+.card{background:var(--card);border:7px solid var(--ink);border-radius:22px;box-shadow:12px 12px 0 var(--mus)}
+.chip{font-family:Cairo;font-weight:900;font-size:46px;color:var(--ink);background:var(--card);border:6px solid var(--ink);border-radius:50px;
+  padding:6px 30px 12px;box-shadow:8px 8px 0 var(--grn);direction:ltr;white-space:nowrap;text-align:center}
+.hud{font-family:Kufi;font-weight:800;font-size:34px;color:var(--mus);background:var(--ink);border-radius:40px;padding:6px 26px 12px;direction:rtl;white-space:nowrap}
+.ph{border:6px dashed var(--ink);border-radius:26px;background:repeating-radial-gradient(circle at 50% 40%,rgba(29,39,64,.10) 0 6px,transparent 6px 22px),var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink);box-sizing:border-box}
+.ph .n{font-family:Cairo;font-weight:900;font-size:var(--pn,46px);line-height:1.1;padding:0 18px}
+.ph .f{font-family:Cairo;font-weight:700;font-size:24px;opacity:.75;margin-top:16px;direction:ltr}
+.ph .k{font-family:Kufi;font-weight:800;font-size:30px;margin-top:10px}
+img.prod{width:100%;height:100%;object-fit:contain;filter:drop-shadow(12px 12px 0 var(--mus))}
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <filter id="ink" x="-10%" y="-20%" width="120%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.6" result="m"/>
+      <feComposite in="d" in2="m" operator="in"/>
+    </filter>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="8" cy="8" r="5.2" fill="#1D2740"/></pattern>
+    <pattern id="dotsS" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(60)"><circle cx="8" cy="8" r="4.4" fill="#5FA8D3"/></pattern>
+    <pattern id="dotsM" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(15)"><circle cx="8" cy="8" r="4.6" fill="#E9B03B"/></pattern>
+  </defs>
+</svg>
+<div id="cam"><canvas id="bg" width="1080" height="1920"></canvas><div id="world"></div><div id="hudL" class="a"></div></div>
+<canvas id="paper" width="1080" height="1920"></canvas>
+<canvas id="fx" width="1080" height="1920"></canvas>
+<div id="flash"></div>
+<script>
+'use strict';
+const W = 1080, H = 1920, FPS = 30, DUR = 30.6;
+window.DUR = DUR;
+const C = { paper: '#F1E4C8', ink: '#1D2740', mus: '#E9B03B', red: '#D33A2C', grn: '#2F8F5B', sky: '#5FA8D3', card: '#FBF3E1', skin: '#E8C3A0' };
+const PI = Math.PI;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = { out: k => 1 - (1 - k) ** 3, in: k => k * k * k, io: k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2,
+  back: (k, s = 1.9) => 1 + (s + 1) * (k - 1) ** 3 + s * (k - 1) ** 2 };
+function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// ---------- timeline (voice-led; vo/dur.json: s1 2.97 s2 4.89 s3 8.17 s4 4.34 s5 3.98 s6 4.94) ----------
+const CUT = [0, 3.2, 8.3, 16.6, 21.1, 25.2, DUR];
+const VO = [['s1', 0.15], ['s2', 3.3], ['s3', 8.35], ['s4', 16.7], ['s5', 21.15], ['s6', 25.3]];
+const EV = [];
+const sfx = (t, type, g = 1, pan = 0) => EV.push({ t, type, g, pan });
+VO.forEach(([id, t]) => EV.push({ t, type: 'vo', id }));
+const SHAKES = [], FLASH = [];
+const shake = (t, a) => SHAKES.push([t, a]);
+const flash = (t, a = .45) => FLASH.push([t, a]);
+
+// ---------- DOM helpers ----------
+const world = document.getElementById('world');
+function $(tag, css, parent, html, cls) {
+  const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (html != null) e.innerHTML = html;
+  (parent || world).appendChild(e); return e;
+}
+const TX = [];
+const T = (el, id, pass) => (TX.push({ el, id, pass: !!pass }), el);
+function tf(e, x, y, s = 1, r = 0, o = 1) { e.style.transform = `translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`; e.style.opacity = o; }
+const hide = e => { e.style.opacity = 0; };
+// pop in with overshoot (scale from 0 + rise); nothing fades in
+function popIn(e, t, t0, d = .38, rise = 60) {
+  if (t < t0) return hide(e);
+  const k = seg(t, t0, t0 + d); tf(e, 0, (1 - E.out(k)) * rise, Math.max(0, E.back(k)), 0, 1);
+}
+// headline: one span per word, popped right to left
+function headline(parent, str, css, id) {
+  const h = $('div', css, parent, null, 'a h');
+  h.innerHTML = str.split(' ').map(w => `<span class="w">${w}</span>`).join(' ');
+  T(h, id); h._w = [...h.querySelectorAll('.w')]; return h;
+}
+function words(h, t, t0, stag = .09) { h._w.forEach((w, i) => popIn(w, t, t0 + i * stag, .34, 70)); }
+// rubber stamp: 2.6× → 1× in 0.09 s, damped bounce
+function stampEl(parent, html, css, color) { const s = $('div', `color:${color};${css}`, parent, html, 'a stamp'); return s; }
+function stampAnim(s, t, t0, rot) {
+  if (t < t0) return hide(s);
+  const k = seg(t, t0, t0 + .09), u = t - t0 - .09;
+  const sc = k < 1 ? lerp(2.6, 1, E.in(k)) : 1 + .07 * Math.exp(-u * 9) * Math.cos(u * 34);
+  s.style.transform = `rotate(${rot}deg) scale(${sc})`; s.style.opacity = .93;
+}
+function caption(parent, html, css, id) { const c = $('div', css, parent, html, 'a cap'); return T(c, id); }
+
+// ---------- icons (flat ink + outline, no emoji) ----------
+const ICON = {
+  sun: `<svg viewBox="-70 -70 140 140" width="100%" height="100%"><g stroke="${C.ink}" stroke-width="7" stroke-linecap="round">${[...Array(10)].map((_, i) => { const a = i * PI / 5; return `<line x1="${Math.cos(a) * 44}" y1="${Math.sin(a) * 44}" x2="${Math.cos(a) * 62}" y2="${Math.sin(a) * 62}"/>`; }).join('')}<circle r="33" fill="${C.mus}"/></g></svg>`,
+  sponge: `<svg viewBox="-70 -70 140 140" width="100%" height="100%"><g stroke="${C.ink}" stroke-width="7" stroke-linejoin="round"><rect x="-56" y="-34" width="112" height="68" rx="16" fill="${C.mus}" transform="rotate(-12)"/><path d="M-56 0 h112" stroke="${C.grn}" stroke-width="14" transform="rotate(-12) translate(0 22)"/></g><g fill="${C.ink}" transform="rotate(-12)"><circle cx="-28" cy="-12" r="6"/><circle cx="6" cy="-18" r="5"/><circle cx="30" cy="-6" r="6"/><circle cx="-6" cy="2" r="4"/></g></svg>`,
+  loop: `<svg viewBox="-70 -70 140 140" width="100%" height="100%"><g fill="none" stroke="${C.ink}" stroke-width="12" stroke-linecap="round"><path d="M-42 -8 A44 44 0 0 1 34 -28"/><path d="M42 8 A44 44 0 0 1 -34 28"/></g><g fill="${C.red}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"><path d="M22 -50 L52 -30 L18 -10 Z"/><path d="M-22 50 L-52 30 L-18 10 Z"/></g></svg>`,
+  moon: `<svg viewBox="-70 -70 140 140" width="100%" height="100%"><path d="M18 -52 A54 54 0 1 0 50 26 A42 42 0 1 1 18 -52 Z" fill="${C.mus}" stroke="${C.paper}" stroke-width="7" stroke-linejoin="round"/></svg>`,
+  gavel: `<svg viewBox="-90 -90 180 180" width="100%" height="100%"><g stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"><rect x="-14" y="-10" width="28" height="104" rx="8" fill="${C.mus}" transform="rotate(-40)"/><rect x="-58" y="-62" width="116" height="52" rx="14" fill="#9B5B33" transform="rotate(-40)"/><rect x="-66" y="-68" width="22" height="64" rx="6" fill="${C.mus}" transform="rotate(-40)"/><rect x="44" y="-68" width="22" height="64" rx="6" fill="${C.mus}" transform="rotate(-40)"/></g></svg>`,
+  mail: `<svg viewBox="-80 -60 160 120" width="100%" height="100%"><g stroke="${C.ink}" stroke-width="8" stroke-linejoin="round"><rect x="-70" y="-46" width="140" height="92" rx="12" fill="${C.card}"/><path d="M-70 -40 L0 12 L70 -40" fill="none"/></g><circle cx="52" cy="-44" r="18" fill="${C.red}" stroke="${C.ink}" stroke-width="6"/></svg>`,
+  glass: `<svg viewBox="-80 -80 160 160" width="100%" height="100%"><g stroke="${C.ink}" stroke-width="10" stroke-linecap="round"><line x1="26" y1="26" x2="66" y2="66" stroke-width="20"/><circle r="40" fill="rgba(95,168,211,.35)"/></g><path d="M-22 -18 A28 28 0 0 1 4 -30" stroke="${C.card}" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`,
+  phone: `<svg viewBox="-60 -60 120 120" width="100%" height="100%"><circle r="54" fill="${C.grn}" stroke="${C.ink}" stroke-width="7"/><path d="M-24 -28 q-6 4 -4 14 q8 28 36 40 q10 2 14 -4 l6 -10 l-16 -10 l-8 8 q-14 -8 -20 -20 l8 -8 l-10 -16 Z" fill="${C.card}" stroke="${C.ink}" stroke-width="5" stroke-linejoin="round"/></svg>`,
+  shield: `<svg viewBox="-110 -130 220 260" width="100%" height="100%"><path d="M0 -118 L96 -82 Q100 40 0 118 Q-100 40 -96 -82 Z" fill="${C.sky}" stroke="${C.ink}" stroke-width="9" stroke-linejoin="round"/><path d="M0 -118 L96 -82 Q100 40 0 118 Q-100 40 -96 -82 Z" fill="url(#dots)" opacity=".28"/><path d="M0 -84 L64 -60 Q66 24 0 80 Z" fill="${C.card}" opacity=".55"/></svg>`,
+};
+const silhouette = n => `<svg viewBox="0 0 240 280" width="100%" height="100%"><rect width="240" height="280" fill="${C.card}"/>
+  ${[40, 90, 140, 190, 240].map(y => `<line x1="0" x2="240" y1="${y}" y2="${y}" stroke="${C.ink}" stroke-width="2" opacity=".35"/>`).join('')}
+  <path d="M120 58 a46 50 0 1 1 -0.1 0 Z M28 280 q6 -96 92 -100 q86 4 92 100 Z" fill="url(#dots)" stroke="${C.ink}" stroke-width="6"/>
+  <text x="120" y="140" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="64" fill="${C.card}" stroke="${C.ink}" stroke-width="3">?</text>
+  <rect x="62" y="228" width="116" height="44" rx="6" fill="${C.ink}"/><text x="120" y="262" text-anchor="middle" font-family="Cairo" font-weight="900" font-size="34" fill="${C.mus}">${n}</text></svg>`;
+
+// a small canvas with halftone density (used for the dark-spot exhibit)
+function dotCanvas(parent, w, h, css, layers) {
+  const c = $('canvas', css, parent); c.width = w; c.height = h; const x = c.getContext('2d');
+  layers.forEach(L => { if (L.fill) { x.fillStyle = L.fill; x.fillRect(0, 0, w, h); } else halftone(x, Object.assign({ W: w, H: h }, L)); });
+  return c;
+}
+
+// ---------- halftone on canvas ----------
+function halftone(ctx, { color, step = 22, angle = 15, f, maxK = .68, W: w = W, H: h = H, mul = false }) {
+  ctx.save(); if (mul) ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = color; ctx.beginPath();
+  const ca = Math.cos(angle * PI / 180), sa = Math.sin(angle * PI / 180), R = Math.hypot(w, h) / 2 + step;
+  for (let i = -R; i < R; i += step) for (let j = -R; j < R; j += step) {
+    const x = w / 2 + i * ca - j * sa, y = h / 2 + i * sa + j * ca;
+    if (x < -step || x > w + step || y < -step || y > h + step) continue;
+    const d = f(x, y); if (d <= .03) continue;
+    const r = Math.min(d, 1) * step * maxK; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 2 * PI);
+  }
+  ctx.fill(); ctx.restore();
+}
+const radial = (cx, cy, R, pw = 1, a = 1) => (x, y) => a * clamp(1 - Math.hypot(x - cx, y - cy) / R) ** pw;
+const edge = (R, pw = 1.4, a = 1, w = W, h = H) => (x, y) => a * clamp(1 - Math.min(x, y, w - x, h - y) / R) ** pw;
+const ramp = (y0, y1, a = 1) => (x, y) => a * clamp((y - y0) / (y1 - y0));
+
+// ---------- product photos (real files from assets/, or a labelled placeholder) ----------
+const LOADS = [];
+function product(parent, css, file, name) {
+  const box = $('div', css, parent, null, 'a');
+  const img = new Image(); img.className = 'prod';
+  LOADS.push(new Promise(res => {
+    img.onload = () => { box.appendChild(img); res(); };
+    img.onerror = () => {
+      const p = $('div', 'width:100%;height:100%', box, `<div class="n">${name}</div><div class="k">صورة المنتج الحقيقية</div><div class="f">assets/${file}</div>`, 'ph');
+      T(p, 'ph-' + file, true); res();
+    };
+  }));
+  img.src = 'assets/' + file; return box;
+}
+
+// ---------- scenes ----------
+const SCENES = [];
+function scene(t0, t1, bg, build) { const g = $('div', '', world, null, 'sc'); SCENES.push({ t0, t1, g, bg, up: build(g) }); }
+const bgx = document.getElementById('bg').getContext('2d');
+
+function buildAll() {
+  // S1 0–3.2 · the hook: a case file slams onto the desk, red stamp, the question
+  shake(.2, 24); flash(.2, .4); sfx(0, 'whoosh', .7); sfx(.2, 'slam', 1);
+  shake(.55, 14); sfx(.55, 'stamp', 1);
+  sfx(.5, 'pop', .5);
+  scene(CUT[0], CUT[1], (x, t) => {
+    halftone(x, { color: C.red, step: 24, angle: 15, f: radial(540, 760, 720 + 60 * Math.sin(t * 3), 1.1, .95), maxK: .62 });
+    halftone(x, { color: C.ink, step: 22, angle: 75, f: edge(260, 1.6, .9), maxK: .6, mul: true });
+  }, g => {
+    const fold = $('div', 'left:120px;top:400px;width:840px;height:640px;transform-origin:420px 320px', g, null, 'a');
+    $('div', 'right:40px;top:-62px;width:330px;height:80px;background:#E6C78F;border:7px solid #1D2740;border-bottom:none;border-radius:20px 20px 0 0;font:900 38px Kufi;color:#1D2740;text-align:center;line-height:70px;direction:rtl', fold, 'ملف القضية', 'a');
+    $('div', 'inset:0;background:#E6C78F;border:7px solid #1D2740;border-radius:12px 0 12px 12px;box-shadow:14px 14px 0 #1D2740', fold, null, 'a');
+    const photo = $('div', 'left:70px;top:70px;width:330px;height:330px;background:#FBF3E1;border:7px solid #1D2740;padding:16px;box-sizing:border-box;transform:rotate(-5deg)', fold, null, 'a');
+    dotCanvas(photo, 284, 284, 'position:relative;width:284px;height:284px', [
+      { fill: C.skin },
+      { color: '#8A5A3C', step: 12, angle: 20, f: radial(150, 140, 92, .9, 1.05), maxK: .74, mul: true },
+      { color: C.ink, step: 12, angle: 70, f: radial(146, 136, 58, 1.2, .7), maxK: .6, mul: true }]);
+    $('div', 'left:150px;top:-20px;width:40px;height:90px;border:8px solid #1D2740;border-radius:20px;border-bottom-color:transparent', photo, null, 'a');
+    const lines = $('div', 'left:460px;top:110px;width:320px', fold, [0, 1, 2, 3, 4].map(i => `<div style="height:16px;margin:0 0 38px;background:#1D2740;opacity:.22;width:${[100, 82, 92, 60, 76][i]}%;border-radius:8px"></div>`).join(''), 'a');
+    const glass = $('div', 'left:150px;top:150px;width:250px;height:250px', fold, ICON.glass, 'a');
+    const st = stampEl(fold, 'قضية <span class="ltr">#09</span>', 'left:250px;top:420px;font-size:92px;transform-origin:50% 50%', C.red);
+    T(st, 's1-stamp');
+    const h = headline(g, 'ليش البقعة ترجع؟', 'left:90px;width:840px;top:1160px;font-size:94px', 's1-h');
+    return t => {
+      const k = seg(t, 0, .2);
+      fold.style.transform = `translate(0px,${lerp(-260, 0, E.in(k))}px) rotate(${lerp(-9, -1.5, E.in(k))}deg) scale(${lerp(1.9, 1, E.in(k))})`;
+      glass.style.transform = `translate(${Math.sin(t * 2.2) * 26}px,${Math.cos(t * 1.7) * 18}px)`;
+      lines.style.opacity = 1;
+      stampAnim(st, t, .55, -9);
+      words(h, t, 0, .08);
+    };
+  });
+
+  // S2 3.2–8.3 · three suspects (mugshot cards)
+  const SUS = [[4.3, 'الشمس', 'حتى بالشتا والغيم', 'sun', '01'], [5.5, 'الفرك', 'والتهييج', 'sponge', '02'], [6.1, 'ترك الروتين', '', 'loop', '03']];
+  sfx(3.25, 'pop', .7);
+  SUS.forEach(([t0], i) => { sfx(t0, 'swipe', .9, i % 2 ? .3 : -.3); sfx(t0 + .05, 'shutter', .5); flash(t0 + .05, .25); });
+  scene(CUT[1], CUT[2], (x, t) => {
+    halftone(x, { color: C.sky, step: 22, angle: 45, f: ramp(1700, 200, .85), maxK: .62 });
+    halftone(x, { color: C.ink, step: 22, angle: 15, f: edge(220, 1.5, .8), maxK: .6, mul: true });
+  }, g => {
+    const h = headline(g, '3 مشتبهين', 'left:60px;width:960px;top:200px;font-size:116px', 's2-h');
+    const cards = SUS.map(([t0, name, sub, icon, n], i) => {
+      const c = $('div', `left:100px;top:${470 + i * 360}px;width:820px;height:310px`, g, null, 'a card');
+      $('div', 'right:24px;top:14px;width:240px;height:280px;border:6px solid #1D2740;border-radius:10px;overflow:hidden;box-sizing:border-box', c, silhouette(n), 'a');
+      const ic = $('div', `left:14px;top:${sub ? 18 : 176}px;width:104px;height:104px`, c, ICON[icon], 'a');
+      const nm = T($('div', `right:300px;top:${sub ? 40 : 76}px;font:900 ${name.length > 6 ? 70 : 96}px Kufi;color:#1D2740;direction:rtl;white-space:nowrap;line-height:1.3`, c, name, 'a'), 's2-n' + i);
+      const sb = sub ? T($('div', 'right:302px;top:186px;font:800 44px Kufi;color:#D33A2C;direction:rtl;white-space:nowrap', c, sub, 'a'), 's2-s' + i) : null;
+      return { c, ic, nm, sb, t0, i };
+    });
+    return t => {
+      words(h, t, 3.25, .12);
+      cards.forEach(({ c, ic, nm, sb, t0, i }) => {
+        const tc = 3.45 + i * .18;   // the unknown cards line up first, then each suspect is named on the voice
+        if (t < tc) return hide(c);
+        const k = seg(t, tc, tc + .4); const dir = i % 2 ? 1 : -1;
+        c.style.transform = `translateX(${(1 - E.back(k)) * 900 * dir}px) rotate(${i % 2 ? .8 : -.8}deg)`; c.style.opacity = 1;
+        popIn(nm, t, t0, .36, 40); if (sb) popIn(sb, t, t0 + .12, .36, 30);
+        popIn(ic, t, t0 + .05, .4, 0); if (t > t0 + .45) ic.style.transform = `rotate(${Math.sin((t - t0) * 3) * 6}deg)`;
+      });
+    };
+  });
+
+  // S3 8.3–16.6 · the evidence: Dark Spots Cream + four actives
+  const ACT = [[10.6, 'Lactic acid'], [11.4, 'Vitamin C'], [12.4, 'Alpha-arbutin'], [13.4, 'Panthenol']];
+  sfx(8.4, 'shutter', .8); flash(8.42, .45); sfx(8.35, 'pop', .6);
+  ACT.forEach(([t0], i) => sfx(t0, 'ding', .45, i % 2 ? .35 : -.35));
+  sfx(13.7, 'swipe', .5);
+  scene(CUT[2], CUT[3], (x, t) => {
+    halftone(x, { color: C.mus, step: 24, angle: 15, f: radial(540, 700, 640 + 40 * Math.sin(t * 2.4), 1, .9), maxK: .64 });
+    halftone(x, { color: C.grn, step: 22, angle: 70, f: edge(240, 1.5, .75), maxK: .58, mul: true });
+  }, g => {
+    const h = headline(g, 'الدليل', 'left:60px;width:960px;top:190px;font-size:120px', 's3-h');
+    const tag = $('div', 'left:118px;top:240px;width:120px;height:90px;background:#1D2740;color:#E9B03B;border-radius:14px;font:900 64px Cairo;text-align:center;line-height:84px;transform:rotate(-8deg)', g, 'A', 'a');
+    const prod = product(g, 'left:330px;top:420px;width:420px;height:500px', 'dark-spots.png', 'Dark Spots Cream');
+    const name = T($('div', 'left:90px;width:900px;top:960px;text-align:center', g, '<span class="ltr" style="font-size:58px;color:#1D2740">Dark Spots Cream</span>', 'a'), 's3-name');
+    const chips = ACT.map(([t0, s], i) => ({ t0, e: T($('div', `left:${i % 2 ? 560 : 110}px;top:${1070 + Math.floor(i / 2) * 120}px;width:330px`, g, s, 'a chip'), 's3-a' + i) }));
+    const cap = caption(g, 'يبقى على البشرة <b>بدون غسل</b>', 'left:50%;top:1320px', 's3-cap');
+    return t => {
+      words(h, t, 8.35, .1); popIn(tag, t, 8.45, .4, 0);
+      if (t < 8.4) hide(prod); else { const k = seg(t, 8.4, 8.85); tf(prod, 0, (1 - E.back(k)) * 300, 1 + .015 * Math.sin(t * 2.2), lerp(8, 0, E.out(k)) + Math.sin(t * 1.3) * .8, 1); }
+      popIn(name, t, 8.7, .38, 30);
+      chips.forEach(({ t0, e }) => popIn(e, t, t0, .38, 50));
+      if (t < 13.7) hide(cap); else { const k = seg(t, 13.7, 14.1); cap.style.transform = `translateX(-50%) translateY(${(1 - E.back(k)) * 260}px)`; cap.style.opacity = 1; }
+    };
+  });
+
+  // S4 16.6–21.1 · the guard by day: sunscreen, the sun's rays bounce off a shield
+  sfx(16.65, 'pop', .6); sfx(16.9, 'whoosh', .5); sfx(18.3, 'shine', .8); sfx(17.3, 'swipe', .45);
+  scene(CUT[3], CUT[4], (x, t) => {
+    halftone(x, { color: C.mus, step: 24, angle: 15, f: radial(240, 470, 520, 1, .95), maxK: .66 });
+    halftone(x, { color: C.sky, step: 22, angle: 60, f: ramp(500, 1700, .8), maxK: .6, mul: true });
+  }, g => {
+    const hw = $('div', 'left:0;width:1080px;top:190px;height:170px', g, null, 'a');
+    const h = headline(hw, 'النهار', 'left:300px;width:560px;top:0;font-size:120px', 's4-h');
+    const sun = $('div', 'left:110px;top:370px;width:250px;height:250px', g, ICON.sun, 'a');
+    const rays = $('div', 'left:0;top:0;width:1080px;height:1920px', g,
+      `<svg width="1080" height="1920"><g stroke="${C.red}" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="34 26">
+      <path id="r1" d="M330 560 L520 700 L700 470"/><path id="r2" d="M300 610 L500 760 L760 640"/><path id="r3" d="M260 640 L470 830 L600 1000"/></g></svg>`, 'a');
+    const shield = $('div', 'left:300px;top:520px;width:480px;height:570px', g, ICON.shield, 'a');
+    const prod = product(g, 'left:380px;top:600px;width:320px;height:420px', 'sun-cream.png', 'Sun Cream SPF 50+');
+    const glint = $('div', 'left:300px;top:520px;width:480px;height:570px;overflow:hidden;clip-path:path("M240 12 L432 84 Q440 330 240 558 Q40 330 48 84 Z")', g,
+      '<div style="position:absolute;top:-100px;left:0;width:90px;height:800px;background:#FBF3E1;opacity:.75;transform:rotate(25deg)"></div>', 'a');
+    const cap = caption(g, '<span class="ltr" style="font-size:52px">Sun Cream <b>SPF 50+</b> Anti-Blemish</span>', 'left:50%;top:1200px', 's4-cap');
+    const paths = [...rays.querySelectorAll('path')];
+    return t => {
+      words(h, t, 16.7, .1);
+      popIn(sun, t, 16.75, .45, 0); if (t > 17.2) sun.style.transform = `rotate(${(t - 17.2) * 30}deg)`;
+      if (t < 16.9) hide(shield); else { const k = seg(t, 16.9, 17.35); tf(shield, 0, 0, E.back(k), 0, 1); }
+      if (t < 17.0) hide(prod); else { const k = seg(t, 17.0, 17.45); tf(prod, 0, (1 - E.back(k)) * 240, 1, 0, 1); }
+      rays.style.opacity = t > 17.5 ? 1 : 0; paths.forEach((p, i) => p.style.strokeDashoffset = -(t - 17.5) * 260 + i * 20);
+      const gk = seg(t, 18.25, 18.85); glint.firstChild.style.left = lerp(-160, 560, gk) + 'px'; glint.style.opacity = gk > 0 && gk < 1 ? 1 : 0;
+      if (t < 17.3) hide(cap); else { const k = seg(t, 17.3, 17.7); cap.style.transform = `translateX(-50%) translateY(${(1 - E.back(k)) * 240}px)`; cap.style.opacity = 1; }
+    };
+  });
+
+  // S5 21.1–25.2 · the verdict: night + day; silence, then the green stamp
+  sfx(21.25, 'gavel', 1); shake(21.25, 18); flash(21.25, .3);
+  sfx(23.3, 'stamp', 1.1); shake(23.3, 26); flash(23.3, .5);
+  scene(CUT[4], CUT[5], (x, t) => {
+    halftone(x, { color: C.grn, step: 24, angle: 15, f: radial(540, 1000, 700, 1.1, .85), maxK: .62 });
+    halftone(x, { color: C.ink, step: 22, angle: 75, f: edge(220, 1.5, .85), maxK: .6, mul: true });
+  }, g => {
+    const gav = $('div', 'left:390px;top:160px;width:300px;height:300px;transform-origin:70% 70%', g, ICON.gavel, 'a');
+    const h = headline(g, 'الحكم: ليل ونهار', 'left:60px;width:960px;top:480px;font-size:100px', 's5-h');
+    const pan = $('div', 'left:110px;top:720px;width:860px;height:560px;border:7px solid #1D2740;border-radius:22px;overflow:hidden;box-shadow:12px 12px 0 #E9B03B', g, null, 'a');
+    const night = $('div', 'right:0;top:0;width:430px;height:560px;background:#1D2740', pan, null, 'a');
+    dotCanvas(night, 430, 560, 'position:absolute;left:0;top:0', [{ color: C.sky, step: 18, angle: 30, f: radial(215, 120, 420, 1.3, .55), maxK: .6 }]);
+    $('div', 'right:250px;top:30px;width:150px;height:150px', night, ICON.moon, 'a');
+    const day = $('div', 'left:0;top:0;width:430px;height:560px;background:#FBF3E1', pan, null, 'a');
+    dotCanvas(day, 430, 560, 'position:absolute;left:0;top:0', [{ color: C.mus, step: 18, angle: 15, f: radial(320, 110, 380, 1.2, .8), maxK: .62 }]);
+    $('div', 'left:250px;top:30px;width:150px;height:150px', day, ICON.sun, 'a');
+    product(night, 'left:90px;top:190px;width:250px;height:330px;--pn:30px', 'dark-spots.png', 'Dark Spots Cream');
+    product(day, 'left:90px;top:190px;width:250px;height:330px;--pn:30px', 'sun-cream.png', 'Sun Cream SPF 50+');
+    const st = T(stampEl(g, 'مغلقة', 'left:300px;top:880px;font-size:150px;transform-origin:50% 50%;background:rgba(251,243,225,.0)', C.grn), 's5-stamp');
+    return t => {
+      if (t < 21.15) hide(gav); else { const k = seg(t, 21.15, 21.25); gav.style.opacity = 1; gav.style.transform = `rotate(${k < 1 ? lerp(-50, 0, E.in(k)) : 6 * Math.exp(-(t - 21.25) * 8) * Math.cos((t - 21.25) * 30)}deg)`; }
+      words(h, t, 21.3, .1);
+      if (t < 21.6) hide(pan); else { const k = seg(t, 21.6, 22.0); tf(pan, 0, (1 - E.back(k)) * 300, 1, 0, 1); }
+      stampAnim(st, t, 23.3, -11);
+    };
+  });
+
+  // S6 25.2–30.6 · send it · next file #10 slides in from the edge · WhatsApp
+  sfx(25.3, 'pop', .8); sfx(25.6, 'swipe', .5); sfx(27.4, 'whoosh', .9); sfx(27.75, 'slam', .55); shake(27.75, 10); sfx(28.0, 'pop', .5);
+  scene(CUT[5], CUT[6], (x, t) => {
+    halftone(x, { color: C.red, step: 24, angle: 15, f: radial(900, 820, 620, 1.1, .8 * seg(t, 27.4, 27.9)), maxK: .62 });
+    halftone(x, { color: C.sky, step: 22, angle: 60, f: radial(200, 380, 520, 1, .85), maxK: .6, mul: true });
+    halftone(x, { color: C.ink, step: 22, angle: 75, f: edge(200, 1.5, .8), maxK: .6, mul: true });
+  }, g => {
+    const hw = $('div', 'left:0;top:200px;width:1080px;height:200px', g, null, 'a');
+    const h = headline(hw, 'ابعثها', 'left:120px;width:600px;top:0;font-size:150px', 's6-h');
+    const mail = $('div', 'left:700px;top:20px;width:210px;height:160px', hw, ICON.mail, 'a');
+    const fold = $('div', 'left:200px;top:600px;width:680px;height:500px', g, null, 'a');
+    $('div', 'right:30px;top:-56px;width:240px;height:70px;background:#E6C78F;border:7px solid #1D2740;border-bottom:none;border-radius:18px 18px 0 0', fold, null, 'a');
+    $('div', 'inset:0;background:#E6C78F;border:7px solid #1D2740;border-radius:12px 0 12px 12px;box-shadow:14px 14px 0 #1D2740', fold, null, 'a');
+    dotCanvas(fold, 680, 500, 'position:absolute;left:0;top:0;border-radius:12px', [{ color: C.ink, step: 16, angle: 30, f: radial(340, 250, 330, 1.4, .25), maxK: .6 }]);
+    $('div', 'left:0;width:680px;top:70px;text-align:center;font:900 230px Cairo;color:#E9B03B;-webkit-text-stroke:9px #1D2740;text-shadow:12px 12px 0 #D33A2C;direction:ltr;line-height:1.2', fold, '#10', 'a');
+    const next = T($('div', 'left:90px;width:900px;top:1160px;text-align:center;font:900 76px Kufi;color:#1D2740;direction:rtl;white-space:nowrap;text-shadow:7px 7px 0 #E9B03B', g, 'حلقة <span class="ltr">#10</span> باجر', 'a'), 's6-next');
+    const cap = caption(g, '<span style="display:inline-block;width:64px;height:64px;vertical-align:middle;margin-left:16px">' + ICON.phone + '</span>واتساب <span class="ltr"><b>07741050454</b></span>', 'left:50%;top:1310px', 's6-wa');
+    const logo = $('div', 'left:390px;top:440px;width:300px;height:110px', g, null, 'a');
+    const li = new Image(); li.style.cssText = 'width:100%;height:100%;object-fit:contain';
+    LOADS.push(new Promise(res => { li.onload = () => { logo.appendChild(li); res(); }; li.onerror = () => { T($('div', 'width:100%;height:100%', logo, '<div class="f" style="margin:0">assets/logo.png</div><div class="k" style="margin:0">اللوغو</div>', 'ph'), 'ph-logo', true); res(); }; }));
+    li.src = 'assets/logo.png';
+    return t => {
+      words(h, t, 25.3, .1); popIn(mail, t, 25.45, .4, 0);
+      if (t > 25.9) mail.style.transform = `rotate(${Math.sin((t - 25.9) * 4) * 7}deg) translateY(${Math.sin((t - 25.9) * 3) * 8}px)`;
+      popIn(logo, t, 25.5, .4, 30);
+      if (t < 27.4) hide(fold); else { const k = seg(t, 27.4, 27.75); fold.style.opacity = 1; fold.style.transform = `translateX(${(1 - E.in(k)) * 900}px) rotate(${lerp(14, 3, k) + (k >= 1 ? 2 * Math.exp(-(t - 27.75) * 6) * Math.sin((t - 27.75) * 30) : 0)}deg)`; }
+      popIn(next, t, 27.9, .38, 40);
+      if (t < 25.6) hide(cap); else { const k = seg(t, 25.6, 26.0); cap.style.transform = `translateX(-50%) translateY(${(1 - E.back(k)) * 260}px)`; cap.style.opacity = 1; }
+    };
+  });
+
+  // HUD: case number + chapter chip (top-left, outside the IG UI on the right)
+  const hud = document.getElementById('hudL');
+  hud.style.cssText = 'left:70px;top:72px;z-index:3';
+  const c1 = T($('div', 'position:relative;display:inline-block;margin-left:0', hud, 'ملف القضية <span class="ltr" style="color:#FBF3E1">#09</span>', 'hud'), 'hud-case');
+  const rec = $('div', 'position:relative;display:inline-block;width:26px;height:26px;border-radius:50%;background:#D33A2C;margin-left:18px;border:5px solid #1D2740;vertical-align:middle', hud);
+  const CH = [[3.2, 'المشتبهين'], [8.3, 'الأدلة'], [16.6, 'الحارس'], [21.1, 'الحكم'], [25.2, 'القضية التالية']];
+  const ch = $('div', 'position:relative;margin-top:14px;display:block;width:fit-content;background:#FBF3E1;color:#1D2740;border:5px solid #1D2740', hud, '', 'hud');
+  HUD = t => {
+    const cur = CH.filter(c => t >= c[0]).pop();
+    if (cur) { if (ch.textContent !== cur[1]) { ch.textContent = cur[1]; ch._t = cur[0]; } popIn(ch, t, cur[0] + .1, .3, 0); T.cur = 1; } else hide(ch);
+    rec.style.opacity = Math.floor(t * 2) % 2 ? .25 : 1;
+    popIn(c1, t, .05, .3, 0);
+  };
+  T(ch, 'hud-ch');
+}
+let HUD = () => {};
+
+// ---------- dot wipe at each cut ----------
+const WIPES = [[3.2, C.ink], [8.3, C.mus], [16.6, C.sky], [21.1, C.red], [25.2, C.grn]];
+WIPES.forEach(([t]) => sfx(t - .2, 'swipe', .55));
+function drawWipe(x, t) {
+  for (const [c, col] of WIPES) {
+    if (Math.abs(t - c) > .3) continue;
+    const cell = 90; x.fillStyle = col; x.beginPath();
+    for (let gx = cell / 2; gx < W + cell; gx += cell) for (let gy = cell / 2; gy < H + cell; gy += cell) {
+      const off = ((gx + gy) / (W + H) - .5) * .5, u = Math.abs((t - c) / .22 + off);
+      const r = cell * .76 * clamp(1 - (u - .3) / .7); if (r <= 0) continue;
+      x.moveTo(gx + r, gy); x.arc(gx, gy, r, 0, 2 * PI);
+    }
+    x.fill();
+  }
+}
+
+// ---------- paper + grain ----------
+function buildPaper() {
+  const p = document.getElementById('paper').getContext('2d'); const r = rng(11);
+  const tile = document.createElement('canvas'); tile.width = 54; tile.height = 96; const tx = tile.getContext('2d');
+  for (let i = 0; i < 54; i++) for (let j = 0; j < 96; j++) { const v = 236 + r() * 19; tx.fillStyle = `rgb(${v},${v - 5},${v - 16})`; tx.fillRect(i, j, 1, 1); }
+  p.imageSmoothingEnabled = true; p.drawImage(tile, 0, 0, W, H);
+  const id = p.getImageData(0, 0, W, H), d = id.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (r() - .5) * 16; d[i] += n; d[i + 1] += n; d[i + 2] += n - 2; }
+  p.putImageData(id, 0, 0);
+  const v = p.createRadialGradient(540, 900, 500, 540, 960, 1250); v.addColorStop(0, 'rgba(255,255,255,0)'); v.addColorStop(1, 'rgba(120,95,60,.38)');
+  p.fillStyle = v; p.fillRect(0, 0, W, H);
+  p.fillStyle = 'rgba(110,90,60,.10)'; p.fillRect(0, 958, W, 3); p.fillStyle = 'rgba(255,255,255,.25)'; p.fillRect(0, 962, W, 2);
+}
+const fx = document.getElementById('fx').getContext('2d');
+function drawFx(t) {
+  fx.clearRect(0, 0, W, H); drawWipe(fx, t);
+  const r = rng(1 + Math.floor(t * FPS / 2));
+  for (let i = 0; i < 260; i++) { fx.fillStyle = 'rgba(251,243,225,.8)'; fx.fillRect(r() * W, r() * H, 1 + r() * 3, 1 + r() * 3); }
+  for (let i = 0; i < 90; i++) { fx.fillStyle = 'rgba(29,39,64,.55)'; fx.fillRect(r() * W, r() * H, 1 + r() * 2, 1 + r() * 2); }
+}
+
+// ---------- render ----------
+const cam = document.getElementById('cam'), fl = document.getElementById('flash');
+function render(t) {
+  t = clamp(t, 0, DUR - 1e-6);
+  bgx.fillStyle = C.paper; bgx.fillRect(0, 0, W, H);
+  for (const s of SCENES) {
+    const on = t >= s.t0 && t < s.t1; s.g.style.display = on ? 'block' : 'none';
+    if (on) { s.bg(bgx, t); s.up(t); }
+  }
+  HUD(t);
+  let sx = 0, sy = 0; const rr = rng(Math.floor(t * FPS) + 3);
+  for (const [t0, a] of SHAKES) { const k = seg(t, t0, t0 + .4); if (k > 0 && k < 1) { const m = a * (1 - k) ** 2; sx += (rr() - .5) * 2 * m; sy += (rr() - .5) * 2 * m; } }
+  const pulse = 1 + .006 * Math.max(0, Math.cos((t % .5) / .5 * PI * 2)) * (t > 3.2 && t < 22.8 ? 1 : 0);
+  cam.style.transform = `translate(${sx}px,${sy}px) scale(${pulse})`;
+  let f = 0; for (const [t0, a] of FLASH) { const k = seg(t, t0, t0 + .18); if (t >= t0 && k < 1) f = Math.max(f, a * (1 - k)); }
+  fl.style.opacity = f;
+  drawFx(t);
+}
+window.render = render;
+window.EV = EV;
+
+// ---------- readcheck: every visible text with its box ----------
+function effOpacity(el) { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none') return 0; o *= +s.opacity; } return o; }
+window.TEXTS = t => {
+  render(t);
+  return TX.filter(({ el }) => effOpacity(el) > .95).map(({ el, id, pass }) => {
+    const b = el.getBoundingClientRect(); return { id, text: el.textContent.trim(), x0: b.left, y0: b.top, x1: b.right, y1: b.bottom, pass };
+  });
+};
+
+(async function init() {
+  const all = document.documentElement.innerHTML;
+  await Promise.all([document.fonts.load('900 100px Kufi', all), document.fonts.load('800 50px Kufi', all), document.fonts.load('900 50px Cairo', all), document.fonts.load('700 24px Cairo', all)]);
+  buildPaper(); buildAll();
+  await Promise.all(LOADS); await document.fonts.ready;
+  const q = new URLSearchParams(location.search); render(q.has('t') ? +q.get('t') : 0);
+  window.READY = true;
+})();
+</script>
+</body></html>

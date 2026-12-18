@@ -1,0 +1,85 @@
+{
+  "title": "ملف القضية #09: ليش البقعة ترجع؟",
+  "duration": 30,
+  "spec": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "rtl": true,
+    "font": "DIN Next Arabic",
+    "safe_zone": "keep face/text/product inside the middle 60% of the frame",
+    "rules": [
+      "first frame = the hook, with motion in frame 0, no logo/greeting intro",
+      "real product photos + real Dermavia/Viapecia logo from project files only",
+      "no result timelines, no 'final cure', no guaranteed results",
+      "WhatsApp number written without spaces: 07741050454"
+    ]
+  },
+  "assets_needed": [
+    "real product photo: Dark Spots Cream",
+    "real product photo: Sun Cream SPF 50+ Anti-Blemish",
+    "real Dermavia / Viapecia logo (project files)"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 3,
+      "voiceover": "ملف القضية رقم تسعة: ليش البقعة ترجع؟",
+      "on_screen_text": "قضية #09 🕵️ ليش البقعة ترجع؟",
+      "visual": "ملف قضية يضرب الشاشة، ختم أحمر 'قضية #09'.",
+      "motion": "slam + اهتزاز خفيف",
+      "sfx": "stamp"
+    },
+    {
+      "id": 2,
+      "start": 3,
+      "end": 10,
+      "voiceover": "المتهم الأول: الشمس، حتى بالشتا والغيم. الثاني: الفرك والتهييج. الثالث: ترك الروتين.",
+      "on_screen_text": "☀️ الشمس · 🧽 الفرك · 🔁 ترك الروتين",
+      "visual": "3 بطاقات مشتبهين بصور ظلية، تنكشف وحدة ورا وحدة.",
+      "motion": "بطاقة كل ثانيتين",
+      "sfx": "swipe"
+    },
+    {
+      "id": 3,
+      "start": 10,
+      "end": 17,
+      "voiceover": "الدليل: كريم دارك سبوتس، أربع أبطال بعلبة وحدة. لاكتيك، فيتامين سي، ألفا أربوتين، وبانثينول. طبقة خفيفة على البقع، ويبقى على البشرة بدون غسل.",
+      "on_screen_text": "Lactic acid · Vitamin C · Alpha-arbutin · Panthenol — يبقى على البشرة بدون غسل",
+      "visual": "عبوة Dark Spots الحقيقية، 4 أيقونات أبطال تحيط بها.",
+      "motion": "الأبطال يدخلون واحد واحد",
+      "sfx": "ding"
+    },
+    {
+      "id": 4,
+      "start": 17,
+      "end": 23,
+      "voiceover": "وبالنهار الحارس: واقي شمس SPF خمسين بلس، فيه ألفا أربوتين وأزيليك أسيد وفيتامين E وبانثينول.",
+      "on_screen_text": "☀️ النهار: Sun Cream SPF 50+ Anti-Blemish",
+      "visual": "عبوة الواقي الحقيقية + شمس ترتد عن درع.",
+      "motion": "درع يلمع",
+      "sfx": "shine"
+    },
+    {
+      "id": 5,
+      "start": 23,
+      "end": 27,
+      "voiceover": "الحكم: روتين ليل ونهار، والاستمرار هو اللي يفرق.",
+      "on_screen_text": "الحكم: ليل ونهار 🌙☀️",
+      "visual": "مطرقة قاضي، ختم أخضر 'مغلقة'.",
+      "motion": "ختم يضرب",
+      "sfx": "stamp"
+    },
+    {
+      "id": 6,
+      "start": 27,
+      "end": 30,
+      "voiceover": "ابعثها لصاحبتك اللي بقعها ترجع. والحلقة الجاية باجر.",
+      "on_screen_text": "ابعثها 📩 · حلقة #10 باجر · واتساب 07741050454",
+      "visual": "ملف جديد يطلع بنهاية الكادر مكتوب عليه #10 (تشويق).",
+      "motion": "الملف يدخل من الحافة",
+      "sfx": "whoosh"
+    }
+  ]
+}
