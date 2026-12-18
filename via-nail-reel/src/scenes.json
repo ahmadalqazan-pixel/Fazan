@@ -1,0 +1,74 @@
+{
+  "title": "أظافرك تتقشر؟ (Via Nail)",
+  "duration": 24,
+  "spec": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "rtl": true,
+    "font": "DIN Next Arabic",
+    "safe_zone": "keep face/text/product inside the middle 60% of the frame",
+    "rules": [
+      "first frame = the hook, with motion in frame 0, no logo/greeting intro",
+      "real product photos + real Dermavia/Viapecia logo from project files only",
+      "no result timelines, no 'final cure', no guaranteed results",
+      "WhatsApp number written without spaces: 07741050454"
+    ]
+  },
+  "assets_needed": [
+    "real product photo: Via Nail (فياپيشيا)",
+    "real Dermavia / Viapecia logo (project files)"
+  ],
+  "scenes": [
+    {
+      "id": 1,
+      "start": 0,
+      "end": 3,
+      "voiceover": "أظافرك تتقشر وتنكسر؟",
+      "on_screen_text": "أظافرك تتقشر؟ 💅",
+      "visual": "ظفر مقرب يتقشر منه طبقة رقيقة بحركة.",
+      "motion": "قشرة تنفصل + زوم",
+      "sfx": "snap"
+    },
+    {
+      "id": 2,
+      "start": 3,
+      "end": 9,
+      "voiceover": "إذا ظفرك هش، أو الجلد حواليه يتشقق، أو ينكسر بسهولة… هذا إنت؟",
+      "on_screen_text": "هذا إنتَ؟ ظفر هش · جلد متشقق · ينكسر بسهولة",
+      "visual": "3 بطاقات تتقلب وحدة ورا وحدة، كل وحدة برسم موقف.",
+      "motion": "بطاقة كل ثانيتين",
+      "sfx": "swipe"
+    },
+    {
+      "id": 3,
+      "start": 9,
+      "end": 15,
+      "voiceover": "فيا نيل من فياپيشيا: زيت لافندر، وزيت لوز حلو، وزيت زيتون.",
+      "on_screen_text": "Via Nail · Lavender · Sweet almond · Olive oil",
+      "visual": "قنينة Via Nail الحقيقية بالنص، 3 أيقونات زيوت تطلع.",
+      "motion": "كل زيت يطلع ثانيتين",
+      "sfx": "ding"
+    },
+    {
+      "id": 4,
+      "start": 15,
+      "end": 20,
+      "voiceover": "على أظافر نظيفة وناشفة، دلكها على الظفر والجلد اللي حوله، مرة أو مرتين باليوم.",
+      "on_screen_text": "أظافر نظيفة وناشفة ← دلك الظفر والجلد حواليه ← 1–2 باليوم",
+      "visual": "3 خطوات مرسومة 1-2-3 مع يد تدلك.",
+      "motion": "الأرقام تطلع بالتتابع",
+      "sfx": "click"
+    },
+    {
+      "id": 5,
+      "start": 20,
+      "end": 24,
+      "voiceover": "ابعثها للي أظافرها هشة. المشكلة مستمرة؟ راجع الطبيب.",
+      "on_screen_text": "ابعثها 📩 · واتساب 07741050454",
+      "visual": "القنينة + زر 'ابعثها' + الرقم.",
+      "motion": "الظفر يرجع نظيف بآخر فريم (loop)",
+      "sfx": "pop"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 # light film grain 1, x264 CRF 19, AAC 256k), but the audio is mastered to its own WAV first and trimmed/padded to the
 # picture's exact length, so ffmpeg 6's length misreport through loudnorm cannot cut the film short.
 set -e; LC_ALL=C; export LC_ALL
-V="$1"; A="$2"; O="$3"; FPS=24; GR=1
+V="$1"; A="$2"; O="$3"; FPS=${FPS:-24}; GR=1
 D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$V")
 M=$(ffmpeg -hide_banner -nostats -i "$A" -af loudnorm=I=-14:TP=-1.2:LRA=11:print_format=json -f null - 2>&1)
 g() { echo "$M" | sed -n '/{/,/}/p' | grep "\"$1\"" | sed 's/.*: "\(.*\)".*/\1/'; }

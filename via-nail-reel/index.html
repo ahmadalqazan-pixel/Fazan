@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>Via Nail · أظافرك تتقشر؟</title>
+<style>
+@font-face{font-family:T;src:url(fonts/Tajawal-Bold.ttf);font-weight:700}
+@font-face{font-family:T;src:url(fonts/Tajawal-ExtraBold.ttf);font-weight:800}
+@font-face{font-family:T;src:url(fonts/Tajawal-Black.ttf);font-weight:900}
+:root{--bg:#F7ECE7;--ink:#3A1E2C;--rose:#E58C9A;--lav:#8D7BC4;--alm:#C99A6B;--oli:#7E8F3A;--card:#fff}
+*{margin:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);font-family:T,"Noto Color Emoji",sans-serif;color:var(--ink)}
+.s{position:absolute;inset:0;opacity:0}
+.c{position:absolute;left:150px;right:150px;text-align:center}   /* symmetric 150px margins: right 150 is Instagram's UI */
+h1{font-weight:900;font-size:118px;line-height:1.15}
+h2{font-weight:900;font-size:96px}
+.blob{position:absolute;border-radius:50%;filter:blur(2px)}
+.card{position:absolute;left:190px;width:700px;height:640px;top:640px;background:var(--card);border-radius:48px;box-shadow:0 30px 70px #3a1e2c22;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;backface-visibility:hidden}
+.card b{font-size:84px;font-weight:900}
+.chip{position:absolute;right:150px;width:780px;height:150px;border-radius:75px;background:#fff;display:flex;align-items:center;gap:30px;padding:0 34px;
+  box-shadow:0 18px 40px #3a1e2c1a;direction:ltr;font-size:60px;font-weight:800}
+.chip i{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.step{position:absolute;right:150px;width:780px;height:190px;display:flex;align-items:center;gap:34px;background:#fff;border-radius:40px;padding:0 36px;box-shadow:0 18px 40px #3a1e2c1a}
+.step u{text-decoration:none;flex:none;width:120px;height:120px;border-radius:50%;background:var(--ink);color:#fff;font-size:72px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.step span{font-size:50px;font-weight:800;line-height:1.2}
+#prod{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:36px}
+#prod img{width:100%;height:100%;object-fit:contain}
+#prod.ph{border:6px dashed #3a1e2c55;background:#fff8;font-size:44px;font-weight:800;color:#3a1e2c88;text-align:center}
+.btn{position:absolute;left:240px;width:600px;height:170px;border-radius:85px;background:var(--ink);color:#fff;font-size:84px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:24px}
+</style></head><body>
+
+<!-- 1 · hook 0–3 -->
+<div class="s" id="s1">
+  <div class="blob" style="width:900px;height:900px;left:90px;top:700px;background:#F2D3D0"></div>
+  <svg id="nail" viewBox="0 0 600 800" style="position:absolute;left:240px;top:560px;width:600px;height:800px">
+    <path d="M110 800 C100 500 110 300 160 210 C210 120 390 120 440 210 C490 300 500 500 490 800 Z" fill="#E9B9A4"/>
+    <path d="M180 520 C170 360 190 250 230 215 C270 180 330 180 370 215 C410 250 430 360 420 520 C380 560 220 560 180 520 Z" fill="#F7D6D6" stroke="#D9A0A6" stroke-width="6"/>
+    <path d="M200 300 C240 285 360 285 400 300" stroke="#fff" stroke-width="10" fill="none" opacity=".6" stroke-linecap="round"/>
+    <g id="flake"><path d="M232 232 C265 205 335 205 368 232 L352 300 C320 288 280 288 248 300 Z" fill="#FBE9E9" stroke="#C98A92" stroke-width="5"/></g>
+    <path d="M170 540 C230 585 370 585 430 540" stroke="#C98A92" stroke-width="7" fill="none" stroke-dasharray="14 12"/>
+  </svg>
+  <div class="c" style="top:300px"><h1>أظافرك تتقشر؟ 💅</h1></div>
+</div>
+
+<!-- 2 · هذا إنتَ؟ 3–9 -->
+<div class="s" id="s2">
+  <div class="c" style="top:360px"><h1>هذا إنتَ؟</h1></div>
+  <div class="card" id="k1"><svg viewBox="0 0 200 200" width="300" height="300"><path d="M50 190 C45 110 55 60 100 40 C145 60 155 110 150 190Z" fill="#F7D6D6" stroke="#C98A92" stroke-width="6"/><path d="M75 70 l15 25 l-10 20 M120 65 l-12 30 l14 18" stroke="#C98A92" stroke-width="5" fill="none"/></svg><b>ظفر هش</b></div>
+  <div class="card" id="k2"><svg viewBox="0 0 200 200" width="300" height="300"><path d="M30 200 C25 110 45 50 100 40 C155 50 175 110 170 200Z" fill="#E9B9A4"/><path d="M60 140 C55 90 70 70 100 65 C130 70 145 90 140 140 C120 155 80 155 60 140Z" fill="#F7D6D6" stroke="#C98A92" stroke-width="5"/><path d="M55 150 l10 10 l-6 12 M145 150 l-10 10 l6 12 M100 160 l-6 12 l8 10" stroke="#B0566A" stroke-width="5" fill="none" stroke-linecap="round"/></svg><b>جلد متشقق</b></div>
+  <div class="card" id="k3"><svg viewBox="0 0 200 200" width="300" height="300"><path d="M50 190 C45 120 52 70 70 55 L95 75 L112 50 L130 70 C148 90 155 130 150 190Z" fill="#F7D6D6" stroke="#C98A92" stroke-width="6" stroke-linejoin="round"/><path d="M118 20 l18 -6 l-4 16z" fill="#C98A92"/></svg><b>ينكسر بسهولة</b></div>
+</div>
+
+<!-- 3 · product 9–15 -->
+<div class="s" id="s3">
+  <div class="c" style="top:250px;direction:ltr"><h2>Via Nail</h2><div style="font-size:52px;font-weight:800;margin-top:-6px">من فياپيشيا</div></div>
+  <div class="chip" id="o1"><i style="background:#ECE6F8"><svg viewBox="0 0 60 60" width="70"><path d="M30 58V14" stroke="#6E8B3D" stroke-width="4"/><g fill="#8D7BC4"><ellipse cx="30" cy="10" rx="6" ry="8"/><ellipse cx="22" cy="20" rx="6" ry="7"/><ellipse cx="38" cy="20" rx="6" ry="7"/><ellipse cx="23" cy="31" rx="6" ry="7"/><ellipse cx="37" cy="31" rx="6" ry="7"/></g></svg></i>Lavender oil</div>
+  <div class="chip" id="o2"><i style="background:#F6EBDD"><svg viewBox="0 0 60 60" width="70"><path d="M30 6 C48 18 50 42 30 56 C10 42 12 18 30 6Z" fill="#C99A6B"/><path d="M30 14 C38 24 38 40 30 50" stroke="#A8784B" stroke-width="3" fill="none"/></svg></i>Sweet almond oil</div>
+  <div class="chip" id="o3"><i style="background:#EEF1DE"><svg viewBox="0 0 60 60" width="70"><path d="M10 50 C25 40 40 25 52 8" stroke="#6E7A2E" stroke-width="3" fill="none"/><ellipse cx="28" cy="40" rx="10" ry="13" fill="#7E8F3A" transform="rotate(-30 28 40)"/><ellipse cx="44" cy="24" rx="4" ry="11" fill="#9BAF55" transform="rotate(40 44 24)"/></svg></i>Olive oil</div>
+</div>
+
+<!-- 4 · how 15–20 -->
+<div class="s" id="s4">
+  <div class="c" style="top:300px"><h2>الطريقة</h2></div>
+  <div class="step" id="p1"><u>1</u><span>أظافر نظيفة وناشفة</span></div>
+  <div class="step" id="p2"><u>2</u><span>دلّك الظفر والجلد حوله</span></div>
+  <div class="step" id="p3"><u>3</u><span>مرة أو مرتين باليوم</span></div>
+  <svg id="rub" viewBox="0 0 300 300" style="position:absolute;left:390px;top:1150px;width:300px;height:300px">
+    <path d="M80 300 C75 190 90 120 150 105 C210 120 225 190 220 300Z" fill="#E9B9A4"/>
+    <path d="M110 200 C105 160 120 140 150 136 C180 140 195 160 190 200 C170 212 130 212 110 200Z" fill="#F7D6D6" stroke="#C98A92" stroke-width="5"/>
+    <g id="rubdot"><circle r="22" fill="#8D7BC4" opacity=".85"/></g>
+  </svg>
+</div>
+
+<!-- 5 · send 20–24 -->
+<div class="s" id="s5">
+  <div class="c" style="top:280px"><h2 style="font-size:84px;line-height:1.25">ابعثها للي<br>أظافرها هشة</h2></div>
+  <div class="btn" id="send" style="top:1030px">ابعثها 📩</div>
+  <div class="c" style="top:1240px;font-size:62px;font-weight:900;direction:ltr">واتساب 07741050454</div>
+  <div class="c" style="top:1350px;font-size:44px;font-weight:700;opacity:.75">المشكلة مستمرة؟ راجع الطبيب</div>
+</div>
+
+<div id="prod"></div>
+
+<script>
+// Product photo: put the real Via Nail pack photo at assets/via-nail.png (transparent PNG best).
+const PHOTO='assets/via-nail.png';
+const prod=document.getElementById('prod');
+const img=new Image(); img.onload=()=>{prod.classList.remove('ph');prod.textContent='';prod.appendChild(img)};
+img.onerror=()=>{prod.classList.add('ph');prod.textContent='صورة Via Nail الحقيقية هنا (assets/via-nail.png)'};
+img.src=PHOTO;
+
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const k=(t,a,b)=>cl((t-a)/(b-a));                       // 0→1 over [a,b]
+const eo=x=>1-Math.pow(1-x,3), eb=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+// a scene's visibility: fast 0.15 s cross-cut so every cut is on its beat
+const vis=(t,a,b)=>cl(k(t,a-0.15,a))*cl(1-k(t,b-0.15,b));
+
+function prodAt(x,y,w,h){Object.assign(prod.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})}
+
+window.render=t=>{
+  // 1 · hook: motion from frame 0 (flake already lifting, slow zoom)
+  let v=t<3?1:cl(1-k(t,2.85,3)); $('s1').style.opacity=v;
+  const z=1.0+0.18*k(t,0,3), f=eo(k(t,0,1.6));
+  $('nail').style.transform=`scale(${z}) rotate(${-3+3*k(t,0,3)}deg)`;
+  $('flake').setAttribute('transform',`translate(${-40*f} ${-70*f}) rotate(${-25*f} 300 230)`);
+  $('flake').style.opacity=1-0.6*k(t,1.6,2.6);
+  $('s1').querySelector('h1').style.transform=`scale(${0.9+0.1*eb(k(t,0,0.35))})`;
+
+  // 2 · three cards, one every 2 s, flip in
+  $('s2').style.opacity=vis(t,3,9);
+  ['k1','k2','k3'].forEach((id,i)=>{const a=3+2*i, inn=eb(k(t,a,a+0.4)), out=k(t,a+1.85,a+2.05);
+    const el=$(id); el.style.opacity=(t>=a&&t<a+2.05)?1:0;
+    el.style.transform=`perspective(1600px) rotateY(${(1-inn)*90 - out*90}deg)`});
+
+  // 3 · product + three oils, one every 2 s
+  $('s3').style.opacity=vis(t,9,15);
+  const pi=eb(k(t,9,9.5));
+  prodAt(330,460,420,560); prod.style.transform=`scale(${0.7+0.3*pi}) translateY(${-10*Math.sin(t*2)}px)`; prod.style.opacity=t>=9&&t<15?pi:(t>=20?1:0);
+  ['o1','o2','o3'].forEach((id,i)=>{const a=9.6+2*i*0.9, p=eb(k(t,a,a+0.4)); const el=$(id);
+    el.style.top=(1090+170*i)+'px'; el.style.opacity=cl(k(t,a,a+0.2)); el.style.transform=`translateX(${(1-p)*-120}px)`});
+
+  // 4 · steps 1-2-3 in sequence, finger rub loop
+  $('s4').style.opacity=vis(t,15,20);
+  ['p1','p2','p3'].forEach((id,i)=>{const a=15.2+1.5*i, p=eb(k(t,a,a+0.35)); const el=$(id);
+    el.style.top=(470+220*i)+'px'; el.style.opacity=cl(k(t,a,a+0.15)); el.style.transform=`scale(${0.85+0.15*p})`});
+  const r=(t-15)*7; $('rubdot').setAttribute('transform',`translate(${150+28*Math.cos(r)} ${178+12*Math.sin(r)})`);
+  $('rub').style.opacity=cl(k(t,16.6,16.9));
+
+  // 5 · send: bottle back, button pulses, number
+  $('s5').style.opacity=vis(t,20,24.2);
+  if(t>=20){prodAt(380,640,320,380); prod.style.transform=`scale(${0.8+0.2*eb(k(t,20,20.4))})`; prod.style.opacity=1}
+  const pu=eb(k(t,20.3,20.7)); $('send').style.transform=`scale(${pu*(1+0.04*Math.sin((t-20.7)*8)*(t>20.7))})`;
+  document.body.style.background=getComputedStyle(document.documentElement).getPropertyValue('--bg');
+};
+render(0);
+</script></body></html>
