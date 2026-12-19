@@ -14,7 +14,7 @@ CA=${SSL_CERT_FILE:-/root/.ccr/ca-bundle.crt}
 "$PY" -c "
 import sys, os, certifi, runpy
 if os.path.exists('$CA'): certifi.where = lambda: '$CA'
-sys.argv = ['tts_zh.py', '$HERE/vo/lines.json', '$HERE/vo', '--voice', 'ar-IQ-RanaNeural', '--rate', '+18%']
+sys.argv = ['tts_zh.py', '$HERE/vo/lines.json', '$HERE/vo', '--voice', 'ar-IQ-RanaNeural', '--rate', '+5%', '--pitch=-4Hz']
 runpy.run_path('$LIB/core/tts/tts_zh.py', run_name='__main__')" > /dev/null
 cd "$LIB"
 node core/render/events.mjs "$HERE" $SZ

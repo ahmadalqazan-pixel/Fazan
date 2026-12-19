@@ -53,8 +53,15 @@ img.prod{width:100%;height:100%;object-fit:contain;filter:drop-shadow(12px 12px 
 <div id="flash"></div>
 <script>
 'use strict';
-const W = 1080, H = 1920, FPS = 30, DUR = 30.6;
-window.DUR = DUR;
+const W = 1080, H = 1920, FPS = 30, DUR = 30.6;   // DUR, CUT and every cue below are the authored timeline
+// The played film stretches each scene to fit its voice line (vo/dur.json: ar-IQ-RanaNeural +5% -4Hz) plus room to breathe.
+const VOD = [3.328, 5.481, 9.175, 4.878, 4.464, 5.542], LEAD = .25, TAIL = .3, END = .6;
+const OCUT = [0, 3.2, 8.3, 16.6, 21.1, 25.2, DUR], NCUT = [0];
+OCUT.slice(1).forEach((c, k) => NCUT.push(NCUT[k] + Math.max(c - OCUT[k], LEAD + VOD[k] + (k === 5 ? END : TAIL))));
+const PDUR = NCUT[6];
+window.DUR = PDUR;
+function remap(t, A, B) { let k = 0; while (k < 5 && t >= A[k + 1]) k++; return B[k] + (t - A[k]) * (B[k + 1] - B[k]) / (A[k + 1] - A[k]); }
+const warp = tp => remap(tp, NCUT, OCUT), unwarp = to => remap(to, OCUT, NCUT);
 const C = { paper: '#F1E4C8', ink: '#1D2740', mus: '#E9B03B', red: '#D33A2C', grn: '#2F8F5B', sky: '#5FA8D3', card: '#FBF3E1', skin: '#E8C3A0' };
 const PI = Math.PI;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -66,11 +73,12 @@ function rng(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79
 
 // ---------- timeline (voice-led; vo/dur.json: s1 2.97 s2 4.89 s3 8.17 s4 4.34 s5 3.98 s6 4.94) ----------
 const CUT = [0, 3.2, 8.3, 16.6, 21.1, 25.2, DUR];
-const VO = [['s1', 0.15], ['s2', 3.3], ['s3', 8.35], ['s4', 16.7], ['s5', 21.15], ['s6', 25.3]];
+const VO = ['s1', 's2', 's3', 's4', 's5', 's6'].map((id, k) => [id, unwarp(OCUT[k]) + LEAD]);   // played times
 const EV = [];
 const sfx = (t, type, g = 1, pan = 0) => EV.push({ t, type, g, pan });
 VO.forEach(([id, t]) => EV.push({ t, type: 'vo', id }));
 const SHAKES = [], FLASH = [];
+[['drop0', 22.85], ['drop1', 23.3], ['beat', 3.2], ['pluck0', 8.3], ['pluck1', 16.6], ['pluck2', 27.4]].forEach(([name, t]) => EV.push({ t, type: 'mark', name }));
 const shake = (t, a) => SHAKES.push([t, a]);
 const flash = (t, a = .45) => FLASH.push([t, a]);
 
@@ -398,8 +406,8 @@ function drawFx(t) {
 
 // ---------- render ----------
 const cam = document.getElementById('cam'), fl = document.getElementById('flash');
-function render(t) {
-  t = clamp(t, 0, DUR - 1e-6);
+function render(tp) {
+  const t = warp(clamp(tp, 0, PDUR - 1e-6));
   bgx.fillStyle = C.paper; bgx.fillRect(0, 0, W, H);
   for (const s of SCENES) {
     const on = t >= s.t0 && t < s.t1; s.g.style.display = on ? 'block' : 'none';
@@ -415,7 +423,7 @@ function render(t) {
   drawFx(t);
 }
 window.render = render;
-window.EV = EV;
+
 
 // ---------- readcheck: every visible text with its box ----------
 function effOpacity(el) { let o = 1; for (let e = el; e && e !== document.body; e = e.parentElement) { const s = getComputedStyle(e); if (s.display === 'none') return 0; o *= +s.opacity; } return o; }
@@ -430,6 +438,7 @@ window.TEXTS = t => {
   const all = document.documentElement.innerHTML;
   await Promise.all([document.fonts.load('900 100px Kufi', all), document.fonts.load('800 50px Kufi', all), document.fonts.load('900 50px Cairo', all), document.fonts.load('700 24px Cairo', all)]);
   buildPaper(); buildAll();
+  window.EV = EV.map(e => e.type === 'vo' ? e : Object.assign({}, e, { t: unwarp(e.t) }));   // after buildAll: scenes push their sfx
   await Promise.all(LOADS); await document.fonts.ready;
   const q = new URLSearchParams(location.search); render(q.has('t') ? +q.get('t') : 0);
   window.READY = true;

@@ -1,6 +1,6 @@
 """Sound for «ملف القضية #09» (30.6 s): Iraqi Arabic voiceover (vo/*.wav) + a light synth beat (118 bpm, A minor)
 + print-shop foley, all cued from events.json (the page's window.EV).
-Music ducks ~8 dB under the voice and drops out 22.85–23.3 so the green «مغلقة» stamp lands alone.
+Music ducks ~8 dB under the voice and drops out just before so the green «مغلقة» stamp lands alone.
 Run:  <LIB>/.venv/bin/python mix.py   (build.sh does)
 """
 import json, os, sys
@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(HERE, 'events.json')))
 DUR = float(D['dur']); EV = D['ev']; N = int(round(DUR * SR))
 rng = np.random.default_rng(9)
+M = {e['name']: e['t'] for e in EV if e['type'] == 'mark'}   # music cues, in played time
 
 
 # ---------------- foley ----------------
@@ -84,14 +85,14 @@ MOTIF = [440, 523.25, 659.25, 587.33, 523.25, 440, 392, 440]
 t = 0.0; i = 0
 while t < DUR:
     bar = int(t / (4 * B)); beat = i % 8
-    in_drop = 22.85 <= t < 23.3
+    in_drop = M['drop0'] <= t < M['drop1']
     if not in_drop:
-        if beat % 2 == 0 and t >= 3.2: add(mus, kick(), t, .9)
+        if beat % 2 == 0 and t >= M['beat']: add(mus, kick(), t, .9)
         if beat % 2 == 1: add(mus, hat(), t, .25, .3)
         add(mus, bassnote(ROOT[bar % 4] * (2 if beat in (3, 7) else 1), B / 2 * .95), t, .5)
-        if t >= 8.3 and beat in (0, 3, 6) and t < 27.4: add(mus, pluck(MOTIF[(i // 2) % 8] * (1.5 if t > 16.6 else 1)), t, .12, -.25 if beat == 3 else .25)
+        if M['pluck0'] <= t < M['pluck2'] and beat in (0, 3, 6): add(mus, pluck(MOTIF[(i // 2) % 8] * (1.5 if t > M['pluck1'] else 1)), t, .12, -.25 if beat == 3 else .25)
     t += B / 2; i += 1
-mus[int(22.85 * SR):int(23.3 * SR)] = 0
+mus[int(M['drop0'] * SR):int(M['drop1'] * SR)] = 0
 # fade out at the end
 e = np.ones(N); k = int(.8 * SR); e[-k:] = np.linspace(1, 0, k); mus *= e[:, None]
 
