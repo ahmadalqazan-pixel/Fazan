@@ -1,6 +1,6 @@
 ملف القضية #09: ليش البقعة ترجع؟ (30.6 s, 1080x1920, 30 fps, Instagram Reel). Made for Dermavia.
 Style: Halftone Dossier, from the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar); picture and sound made in code.
-Product photo: assets/dark-spots.png, Dermavia's own pack shot (supplied by the client).
+Product photos: assets/dark-spots.png, assets/sun-cream.png, Dermavia's own pack shots (supplied by the client).
 Fonts (SIL OFL 1.1, licences in fonts/): Noto Kufi Arabic, Cairo (google/fonts).
 Voice: Microsoft Edge neural TTS, ar-IQ-RanaNeural (via edge-tts). Check Microsoft's terms before paid use.
 Music and sound effects: synthesised in mix.py with the library's core/audio/sfx.py.
