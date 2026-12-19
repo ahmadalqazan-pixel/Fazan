@@ -55,7 +55,7 @@ img.prod{width:100%;height:100%;object-fit:contain;filter:drop-shadow(12px 12px 
 'use strict';
 const W = 1080, H = 1920, FPS = 30, DUR = 30.6;   // DUR, CUT and every cue below are the authored timeline
 // The played film stretches each scene to fit its voice line (vo/dur.json: ar-IQ-RanaNeural +5% -4Hz) plus room to breathe.
-const VOD = [3.328, 5.481, 9.175, 4.878, 4.464, 5.542], LEAD = .25, TAIL = .3, END = .6;
+const VOD = [3.191, 5.151, 8.483, 4.359, 4.467, 5.542], LEAD = .25, TAIL = .3, END = .6;
 const OCUT = [0, 3.2, 8.3, 16.6, 21.1, 25.2, DUR], NCUT = [0];
 OCUT.slice(1).forEach((c, k) => NCUT.push(NCUT[k] + Math.max(c - OCUT[k], LEAD + VOD[k] + (k === 5 ? END : TAIL))));
 const PDUR = NCUT[6];
@@ -180,7 +180,7 @@ function buildAll() {
   // S1 0–3.2 · the hook: a case file slams onto the desk, red stamp, the question
   shake(.2, 24); flash(.2, .4); sfx(0, 'whoosh', .7); sfx(.2, 'slam', 1);
   shake(.55, 14); sfx(.55, 'stamp', 1);
-  sfx(.5, 'pop', .5);
+  sfx(.5, 'pop', .5); sfx(.9, 'swipe', .35); sfx(1.5, 'stamp', .55); shake(1.5, 10);
   scene(CUT[0], CUT[1], (x, t) => {
     halftone(x, { color: C.red, step: 24, angle: 15, f: radial(540, 760, 720 + 60 * Math.sin(t * 3), 1.1, .95), maxK: .62 });
     halftone(x, { color: C.ink, step: 22, angle: 75, f: edge(260, 1.6, .9), maxK: .6, mul: true });
@@ -188,14 +188,13 @@ function buildAll() {
     const fold = $('div', 'left:120px;top:400px;width:840px;height:640px;transform-origin:420px 320px', g, null, 'a');
     $('div', 'right:40px;top:-62px;width:330px;height:80px;background:#E6C78F;border:7px solid #1D2740;border-bottom:none;border-radius:20px 20px 0 0;font:900 38px Kufi;color:#1D2740;text-align:center;line-height:70px;direction:rtl', fold, 'ملف القضية', 'a');
     $('div', 'inset:0;background:#E6C78F;border:7px solid #1D2740;border-radius:12px 0 12px 12px;box-shadow:14px 14px 0 #1D2740', fold, null, 'a');
-    const photo = $('div', 'left:70px;top:70px;width:330px;height:330px;background:#FBF3E1;border:7px solid #1D2740;padding:16px;box-sizing:border-box;transform:rotate(-5deg)', fold, null, 'a');
-    dotCanvas(photo, 284, 284, 'position:relative;width:284px;height:284px', [
-      { fill: C.skin },
-      { color: '#8A5A3C', step: 12, angle: 20, f: radial(150, 140, 92, .9, 1.05), maxK: .74, mul: true },
-      { color: C.ink, step: 12, angle: 70, f: radial(146, 136, 58, 1.2, .7), maxK: .6, mul: true }]);
-    $('div', 'left:150px;top:-20px;width:40px;height:90px;border:8px solid #1D2740;border-radius:20px;border-bottom-color:transparent', photo, null, 'a');
-    const lines = $('div', 'left:460px;top:110px;width:320px', fold, [0, 1, 2, 3, 4].map(i => `<div style="height:16px;margin:0 0 38px;background:#1D2740;opacity:.22;width:${[100, 82, 92, 60, 76][i]}%;border-radius:8px"></div>`).join(''), 'a');
-    const glass = $('div', 'left:150px;top:150px;width:250px;height:250px', fold, ICON.glass, 'a');
+    // the exhibit: a dark spot that fades (خفت) and comes back darker (رجعت), redrawn every frame
+    const photo = $('div', 'left:40px;top:36px;width:520px;height:520px;background:#FBF3E1;border:7px solid #1D2740;padding:18px;box-sizing:border-box;transform:rotate(-4deg)', fold, null, 'a');
+    const spot = $('canvas', 'position:relative;width:470px;height:470px', photo); spot.width = 470; spot.height = 470; const sx = spot.getContext('2d');
+    $('div', 'left:230px;top:-24px;width:44px;height:100px;border:8px solid #1D2740;border-radius:22px;border-bottom-color:transparent', photo, null, 'a');
+    const ring = $('div', 'left:95px;top:88px;width:300px;height:300px;border:10px solid #D33A2C;border-radius:50%;box-sizing:border-box;opacity:0', photo, null, 'a');
+    const lines = $('div', 'left:600px;top:90px;width:190px', fold, [0, 1, 2, 3, 4].map(i => `<div style="height:16px;margin:0 0 38px;background:#1D2740;opacity:.22;width:${[100, 82, 92, 60, 76][i]}%;border-radius:8px"></div>`).join(''), 'a');
+    const glass = $('div', 'left:330px;top:300px;width:230px;height:230px', fold, ICON.glass, 'a');
     const st = stampEl(fold, 'قضية <span class="ltr">#09</span>', 'left:250px;top:420px;font-size:92px;transform-origin:50% 50%', C.red);
     T(st, 's1-stamp');
     const h = headline(g, 'ليش البقعة ترجع؟', 'left:90px;width:840px;top:1160px;font-size:94px', 's1-h');
@@ -204,6 +203,11 @@ function buildAll() {
       fold.style.transform = `translate(0px,${lerp(-260, 0, E.in(k))}px) rotate(${lerp(-9, -1.5, E.in(k))}deg) scale(${lerp(1.9, 1, E.in(k))})`;
       glass.style.transform = `translate(${Math.sin(t * 2.2) * 26}px,${Math.cos(t * 1.7) * 18}px)`;
       lines.style.opacity = 1;
+      const a = 1 - .78 * E.io(seg(t, .85, 1.25)) + .95 * E.out(seg(t, 1.45, 1.85));   // full → faded → back, darker
+      sx.fillStyle = C.skin; sx.fillRect(0, 0, 470, 470);
+      halftone(sx, { W: 470, H: 470, color: '#8A5A3C', step: 14, angle: 20, f: radial(240, 230, 150 + 40 * Math.max(0, a - 1), .9, a), maxK: .74, mul: true });
+      halftone(sx, { W: 470, H: 470, color: C.ink, step: 14, angle: 70, f: radial(236, 226, 100 + 30 * Math.max(0, a - 1), 1.2, .7 * a), maxK: .62, mul: true });
+      const rk = seg(t, 1.5, 1.95); ring.style.opacity = rk > 0 ? 1 : 0; ring.style.transform = `scale(${lerp(1.6, 1, E.back(rk))})`;
       stampAnim(st, t, .55, -9);
       words(h, t, 0, .08);
     };
@@ -229,7 +233,7 @@ function buildAll() {
     return t => {
       words(h, t, 3.25, .12);
       cards.forEach(({ c, ic, nm, sb, t0, i }) => {
-        const tc = 3.45 + i * .18;   // the unknown cards line up first, then each suspect is named on the voice
+        const tc = 3.3 + i * .12;   // the unknown cards line up first, then each suspect is named on the voice
         if (t < tc) return hide(c);
         const k = seg(t, tc, tc + .4); const dir = i % 2 ? 1 : -1;
         c.style.transform = `translateX(${(1 - E.back(k)) * 900 * dir}px) rotate(${i % 2 ? .8 : -.8}deg)`; c.style.opacity = 1;
