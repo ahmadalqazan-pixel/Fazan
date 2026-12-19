@@ -330,7 +330,7 @@ function buildAll() {
     const h = headline(hw, 'ابعثها', 'left:120px;width:600px;top:0;font-size:150px', 's6-h');
     const mail = $('div', 'left:700px;top:20px;width:210px;height:160px', hw, ICON.mail, 'a');
     const fold = $('div', 'left:200px;top:600px;width:680px;height:500px', g, null, 'a');
-    $('div', 'right:30px;top:-56px;width:240px;height:70px;background:#E6C78F;border:7px solid #1D2740;border-bottom:none;border-radius:18px 18px 0 0', fold, null, 'a');
+    $('div', 'right:30px;top:-56px;width:240px;height:70px;background:#E6C78F;border:7px solid #1D2740;border-bottom:none;border-radius:18px 18px 0 0;text-align:center', fold, '<img src="assets/d-mark.png" style="height:38px;margin-top:4px">', 'a');
     $('div', 'inset:0;background:#E6C78F;border:7px solid #1D2740;border-radius:12px 0 12px 12px;box-shadow:14px 14px 0 #1D2740', fold, null, 'a');
     dotCanvas(fold, 680, 500, 'position:absolute;left:0;top:0;border-radius:12px', [{ color: C.ink, step: 16, angle: 30, f: radial(340, 250, 330, 1.4, .25), maxK: .6 }]);
     $('div', 'left:0;width:680px;top:70px;text-align:center;font:900 230px Cairo;color:#E9B03B;-webkit-text-stroke:9px #1D2740;text-shadow:12px 12px 0 #D33A2C;direction:ltr;line-height:1.2', fold, '#10', 'a');
