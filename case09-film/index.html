@@ -326,7 +326,7 @@ function buildAll() {
     halftone(x, { color: C.sky, step: 22, angle: 60, f: radial(200, 380, 520, 1, .85), maxK: .6, mul: true });
     halftone(x, { color: C.ink, step: 22, angle: 75, f: edge(200, 1.5, .8), maxK: .6, mul: true });
   }, g => {
-    const hw = $('div', 'left:0;top:200px;width:1080px;height:200px', g, null, 'a');
+    const hw = $('div', 'left:0;top:250px;width:1080px;height:200px', g, null, 'a');
     const h = headline(hw, 'ابعثها', 'left:120px;width:600px;top:0;font-size:150px', 's6-h');
     const mail = $('div', 'left:700px;top:20px;width:210px;height:160px', hw, ICON.mail, 'a');
     const fold = $('div', 'left:200px;top:600px;width:680px;height:500px', g, null, 'a');
@@ -336,7 +336,7 @@ function buildAll() {
     $('div', 'left:0;width:680px;top:70px;text-align:center;font:900 230px Cairo;color:#E9B03B;-webkit-text-stroke:9px #1D2740;text-shadow:12px 12px 0 #D33A2C;direction:ltr;line-height:1.2', fold, '#10', 'a');
     const next = T($('div', 'left:90px;width:900px;top:1160px;text-align:center;font:900 76px Kufi;color:#1D2740;direction:rtl;white-space:nowrap;text-shadow:7px 7px 0 #E9B03B', g, 'حلقة <span class="ltr">#10</span> باجر', 'a'), 's6-next');
     const cap = caption(g, '<span style="display:inline-block;width:64px;height:64px;vertical-align:middle;margin-left:16px">' + ICON.phone + '</span>واتساب <span class="ltr"><b>07741050454</b></span>', 'left:50%;top:1310px', 's6-wa');
-    const logo = $('div', 'left:390px;top:440px;width:300px;height:110px', g, null, 'a');
+    const logo = $('div', 'left:390px;top:458px;width:300px;height:80px', g, null, 'a');
     const li = new Image(); li.style.cssText = 'width:100%;height:100%;object-fit:contain';
     LOADS.push(new Promise(res => { li.onload = () => { logo.appendChild(li); res(); }; li.onerror = () => { T($('div', 'width:100%;height:100%', logo, '<div class="f" style="margin:0">assets/logo.png</div><div class="k" style="margin:0">اللوغو</div>', 'ph'), 'ph-logo', true); res(); }; }));
     li.src = 'assets/logo.png';
